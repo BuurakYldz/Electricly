@@ -1,0 +1,133 @@
+@model Electricly.Web.ViewModels.ProductListViewModel
+@using Electricly.Web.Helpers
+
+@{
+    ViewData["Title"] = "Ürünler";
+}
+
+<div class="row">
+    <div class="col-md-3">
+        <h5><i class="bi bi-grid-3x3-gap-fill me-1" aria-hidden="true"></i> Kategoriler</h5>
+        <div class="list-group mb-4">
+            <a asp-action="Index" class="list-group-item list-group-item-action @(Model.SelectedCategoryId == null ? "active" : "")">
+                <i class="bi bi-collection me-2" aria-hidden="true"></i>Tümü
+            </a>
+            @foreach (var category in Model.Categories)
+            {
+                <a asp-action="Index" asp-route-categoryId="@category.Id" class="list-group-item list-group-item-action @(Model.SelectedCategoryId == category.Id ? "active" : "")">
+                    <i class="bi @CategoryIcon.For(category.Slug) me-2" aria-hidden="true"></i>@category.Name
+                </a>
+            }
+        </div>
+
+        <form asp-action="Index" method="get">
+            @if (Model.SelectedCategoryId.HasValue)
+            {
+                <input type="hidden" name="categoryId" value="@Model.SelectedCategoryId" />
+            }
+            <h6><i class="bi bi-funnel-fill me-1" aria-hidden="true"></i> Filtrele</h6>
+            <div class="mb-2">
+                <label class="form-label small mb-1">Fiyat Aralığı</label>
+                <div class="d-flex gap-2">
+                    <input type="number" name="minPrice" value="@Model.MinPrice" class="form-control form-control-sm" placeholder="Min" min="0" />
+                    <input type="number" name="maxPrice" value="@Model.MaxPrice" class="form-control form-control-sm" placeholder="Max" min="0" />
+                </div>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small mb-1">Marka</label>
+                <select name="brand" class="form-select form-select-sm">
+                    <option value="">Tümü</option>
+                    @foreach (var brand in Model.Brands)
+                    {
+                        <option value="@brand" selected="@(Model.SelectedBrand == brand)">@brand</option>
+                    }
+                </select>
+            </div>
+            <div class="form-check mb-3">
+                <input type="checkbox" name="inStockOnly" value="true" class="form-check-input" id="inStockOnly" @(Model.InStockOnly ? "checked" : "") />
+                <label class="form-check-label small" for="inStockOnly">Sadece stokta olanlar</label>
+            </div>
+            <button type="submit" class="btn btn-outline-primary btn-sm w-100 mb-4"><i class="bi bi-funnel" aria-hidden="true"></i> Filtreyi Uygula</button>
+        </form>
+    </div>
+    <div class="col-md-9">
+        <form asp-action="Index" method="get" class="mb-4 d-flex">
+            @if (Model.SelectedCategoryId.HasValue)
+            {
+                <input type="hidden" name="categoryId" value="@Model.SelectedCategoryId" />
+            }
+            @if (Model.MinPrice.HasValue)
+            {
+                <input type="hidden" name="minPrice" value="@Model.MinPrice" />
+            }
+            @if (Model.MaxPrice.HasValue)
+            {
+                <input type="hidden" name="maxPrice" value="@Model.MaxPrice" />
+            }
+            @if (!string.IsNullOrEmpty(Model.SelectedBrand))
+            {
+                <input type="hidden" name="brand" value="@Model.SelectedBrand" />
+            }
+            @if (Model.InStockOnly)
+            {
+                <input type="hidden" name="inStockOnly" value="true" />
+            }
+            <input type="text" name="search" value="@Model.SearchTerm" class="form-control me-2" placeholder="Ürün veya marka ara..." />
+            <button type="submit" class="btn btn-primary"><i class="bi bi-search" aria-hidden="true"></i> Ara</button>
+        </form>
+
+        @if (!Model.Products.Any())
+        {
+            <p class="text-muted"><i class="bi bi-emoji-frown me-1" aria-hidden="true"></i>Aradığınız kriterlere uygun ürün bulunamadı.</p>
+        }
+
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            @foreach (var product in Model.Products)
+            {
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="product-thumb">
+                            <i class="bi @CategoryIcon.For(product.Category.Slug)" aria-hidden="true"></i>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="card-subtitle mb-1 text-muted">@product.Category.Name</h6>
+                            <h5 class="card-title"><a asp-action="Details" asp-route-slug="@product.Slug">@product.Name</a></h5>
+                            <p class="card-text small">@product.Brand</p>
+                            @if (Model.Ratings.TryGetValue(product.Id, out var rating))
+                            {
+                                <div class="d-flex align-items-center gap-1 mb-1">
+                                    <partial name="_StarRating" model="rating.Average" />
+                                    <span class="text-muted small">(@rating.Count)</span>
+                                </div>
+                            }
+                            <p class="card-text price-tag">@product.Price.ToString("N2") ₺</p>
+                        </div>
+                        <div class="card-footer bg-transparent border-top-0">
+                            <a asp-action="Details" asp-route-slug="@product.Slug" class="btn btn-outline-primary btn-sm">Detay</a>
+                            <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline">
+                                <input type="hidden" name="productId" value="@product.Id" />
+                                <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-cart-plus" aria-hidden="true"></i> Sepete Ekle</button>
+                            </form>
+                            @if (Model.WishlistedProductIds.Contains(product.Id))
+                            {
+                                <form asp-controller="Wishlist" asp-action="Remove" method="post" class="d-inline">
+                                    <input type="hidden" name="productId" value="@product.Id" />
+                                    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Favorilerden kaldır"><i class="bi bi-heart-fill" aria-hidden="true"></i></button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-controller="Wishlist" asp-action="Add" method="post" class="d-inline">
+                                    <input type="hidden" name="productId" value="@product.Id" />
+                                    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm" title="Favorilere ekle"><i class="bi bi-heart" aria-hidden="true"></i></button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

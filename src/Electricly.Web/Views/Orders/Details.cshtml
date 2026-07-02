@@ -1,0 +1,54 @@
+@model Electricly.Web.Models.Order
+@using Electricly.Web.Helpers
+
+@{
+    ViewData["Title"] = $"Sipariş {Model.OrderNumber}";
+}
+
+<h2><i class="bi bi-receipt" aria-hidden="true"></i> Sipariş @Model.OrderNumber</h2>
+<p>Tarih: @Model.OrderDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm") | Durum: <span class="badge @OrderStatusBadge.CssClass(Model.Status)">@OrderStatusBadge.Label(Model.Status)</span></p>
+
+<h5>Teslimat Bilgileri</h5>
+<p>
+    @Model.ShippingFullName<br />
+    @Model.ShippingAddress<br />
+    @Model.ShippingCity, @Model.ShippingPostalCode<br />
+    @Model.ShippingPhone
+</p>
+
+<h5>Ürünler</h5>
+<table class="table">
+    <thead>
+        <tr><th>Ürün</th><th>Birim Fiyat</th><th>Adet</th><th>Toplam</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Items)
+        {
+            <tr>
+                <td>@item.ProductName</td>
+                <td>@item.UnitPrice.ToString("N2") ₺</td>
+                <td>@item.Quantity</td>
+                <td>@((item.UnitPrice * item.Quantity).ToString("N2")) ₺</td>
+            </tr>
+        }
+    </tbody>
+    <tfoot>
+        @if (Model.DiscountAmount > 0)
+        {
+            <tr>
+                <th colspan="3" class="text-end fw-normal">Ara Toplam</th>
+                <th class="fw-normal">@((Model.TotalAmount + Model.DiscountAmount).ToString("N2")) ₺</th>
+            </tr>
+            <tr class="text-success">
+                <th colspan="3" class="text-end fw-normal"><i class="bi bi-ticket-perforated" aria-hidden="true"></i> İndirim (@Model.CouponCode)</th>
+                <th class="fw-normal">-@Model.DiscountAmount.ToString("N2") ₺</th>
+            </tr>
+        }
+        <tr>
+            <th colspan="3" class="text-end">Genel Toplam</th>
+            <th>@Model.TotalAmount.ToString("N2") ₺</th>
+        </tr>
+    </tfoot>
+</table>
+
+<a asp-action="Index" class="btn btn-outline-secondary">Siparişlerime Dön</a>

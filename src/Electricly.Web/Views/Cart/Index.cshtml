@@ -1,0 +1,90 @@
+@model Electricly.Web.ViewModels.CartViewModel
+
+@{
+    ViewData["Title"] = "Sepetim";
+    var cart = Model.Cart;
+}
+
+<h2><i class="bi bi-cart3" aria-hidden="true"></i> Sepetim</h2>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+@if (!cart.Items.Any())
+{
+    <p>Sepetiniz boş. <a asp-controller="Products" asp-action="Index">Alışverişe başlayın</a>.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Ürün</th>
+                <th>Birim Fiyat</th>
+                <th>Adet</th>
+                <th>Toplam</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in cart.Items)
+            {
+                <tr>
+                    <td>@item.Product.Name</td>
+                    <td>@item.UnitPrice.ToString("N2") ₺</td>
+                    <td style="width:140px;">
+                        <form asp-action="UpdateQuantity" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="cartItemId" value="@item.Id" />
+                            <input type="number" name="quantity" value="@item.Quantity" min="1" class="form-control form-control-sm" />
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Güncelle</button>
+                        </form>
+                    </td>
+                    <td>@((item.UnitPrice * item.Quantity).ToString("N2")) ₺</td>
+                    <td>
+                        <form asp-action="Remove" method="post">
+                            <input type="hidden" name="cartItemId" value="@item.Id" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Kaldır</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="row">
+        <div class="col-md-5">
+            <h6><i class="bi bi-ticket-perforated" aria-hidden="true"></i> Kupon Kodu</h6>
+            @if (Model.AppliedCoupon is not null)
+            {
+                <form asp-action="RemoveCoupon" method="post" class="d-flex align-items-center gap-2">
+                    <span class="badge bg-success">@Model.AppliedCoupon.Code (%@Model.AppliedCoupon.DiscountPercentage.ToString("0.##"))</span>
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">Kaldır</button>
+                </form>
+            }
+            else
+            {
+                <form asp-action="ApplyCoupon" method="post" class="d-flex gap-2">
+                    <input type="text" name="couponCode" class="form-control" placeholder="Kupon kodunuz" required />
+                    <button type="submit" class="btn btn-outline-primary">Uygula</button>
+                </form>
+            }
+        </div>
+        <div class="col-md-7">
+            <div class="d-flex flex-column align-items-end gap-1">
+                <span>Ara Toplam: @Model.Subtotal.ToString("N2") ₺</span>
+                @if (Model.DiscountAmount > 0)
+                {
+                    <span class="text-success">İndirim: -@Model.DiscountAmount.ToString("N2") ₺</span>
+                }
+                <h4>Genel Toplam: @Model.Total.ToString("N2") ₺</h4>
+                <a asp-controller="Checkout" asp-action="Index" class="btn btn-primary btn-lg">Siparişi Tamamla</a>
+            </div>
+        </div>
+    </div>
+}

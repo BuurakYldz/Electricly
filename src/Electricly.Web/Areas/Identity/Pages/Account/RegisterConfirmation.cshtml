@@ -1,0 +1,22 @@
+@page
+@model RegisterConfirmationModel
+@{
+    ViewData["Title"] = "Kayıt Onayı";
+}
+
+<h1>@ViewData["Title"]</h1>
+@{
+    if (@Model.DisplayConfirmAccountLink)
+    {
+<p>
+    Bu uygulamada şu anda gerçek bir e-posta gönderici tanımlı değil, gerçek bir e-posta gönderici nasıl yapılandırılır bakmak için <a href="https://aka.ms/aspaccountconf">bu dokümanlara</a> bakın.
+    Normalde bu e-posta ile gönderilirdi: <a id="confirm-link" href="@Model.EmailConfirmationUrl">Hesabınızı onaylamak için tıklayın</a>
+</p>
+    }
+    else
+    {
+<p>
+        Hesabınızı onaylamak için lütfen e-postanızı kontrol edin.
+</p>
+    }
+}

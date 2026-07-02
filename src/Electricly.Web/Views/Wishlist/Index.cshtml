@@ -1,0 +1,40 @@
+@model List<Electricly.Web.Models.Product>
+@using Electricly.Web.Helpers
+
+@{
+    ViewData["Title"] = "Favorilerim";
+}
+
+<h2><i class="bi bi-heart-fill" style="color: var(--brand-amber);" aria-hidden="true"></i> Favorilerim</h2>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Favori listeniz boş. <a asp-controller="Products" asp-action="Index">Ürünlere göz atın</a>.</p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var product in Model)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="product-thumb">
+                        <i class="bi @CategoryIcon.For(product.Category.Slug)" aria-hidden="true"></i>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-1 text-muted">@product.Category.Name</h6>
+                        <h5 class="card-title"><a asp-controller="Products" asp-action="Details" asp-route-slug="@product.Slug">@product.Name</a></h5>
+                        <p class="card-text price-tag">@product.Price.ToString("N2") ₺</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0">
+                        <a asp-controller="Products" asp-action="Details" asp-route-slug="@product.Slug" class="btn btn-outline-primary btn-sm">Detay</a>
+                        <form asp-action="Remove" method="post" class="d-inline">
+                            <input type="hidden" name="productId" value="@product.Id" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash" aria-hidden="true"></i> Kaldır</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

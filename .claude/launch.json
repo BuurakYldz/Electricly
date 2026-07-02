@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "electricly-web",
+      "runtimeExecutable": "/Users/ahmetburakyildiz/.dotnet/dotnet",
+      "runtimeArgs": ["run", "--project", "src/Electricly.Web", "--launch-profile", "http"],
+      "port": 5006
+    }
+  ]
+}

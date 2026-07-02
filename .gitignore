@@ -1,0 +1,17 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+
+## Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+*.userosscache
+*.sln.docstates
+
+## JetBrains Rider / IntelliJ
+.idea/
+
+## macOS
+.DS_Store

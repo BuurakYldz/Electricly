@@ -1,0 +1,43 @@
+@model List<Category>
+
+@{
+    ViewData["Title"] = "Kategori Yönetimi";
+}
+
+<partial name="_AdminNav" />
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Kategoriler</h2>
+    <a asp-action="Create" class="btn btn-primary">Yeni Kategori</a>
+</div>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<table class="table">
+    <thead>
+        <tr><th>Ad</th><th>Slug</th><th>Ürün Sayısı</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var category in Model)
+        {
+            <tr>
+                <td>@category.Name</td>
+                <td>@category.Slug</td>
+                <td>@category.Products.Count</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@category.Id" class="btn btn-outline-secondary btn-sm">Düzenle</a>
+                    <form asp-action="Delete" asp-route-id="@category.Id" method="post" class="d-inline" onsubmit="return confirm('Kategoriyi silmek istediğinize emin misiniz?');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,163 @@
+@model Electricly.Web.ViewModels.ProductDetailViewModel
+@using Electricly.Web.Helpers
+@{
+    var product = Model.Product;
+    ViewData["Title"] = product.Name;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index"><i class="bi bi-house-door" aria-hidden="true"></i> Ürünler</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index" asp-route-categoryId="@product.CategoryId">@product.Category.Name</a></li>
+        <li class="breadcrumb-item active">@product.Name</li>
+    </ol>
+</nav>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="product-thumb-lg">
+            <i class="bi @CategoryIcon.For(product.Category.Slug)" aria-hidden="true"></i>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <h2>@product.Name</h2>
+        <p class="text-muted">Marka: @product.Brand | SKU: @product.Sku</p>
+
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <partial name="_StarRating" model="Model.AverageRating" />
+            @if (Model.ReviewCount > 0)
+            {
+                <span class="text-muted small">@Model.AverageRating.ToString("0.0") (@Model.ReviewCount değerlendirme)</span>
+            }
+            else
+            {
+                <span class="text-muted small">Henüz değerlendirme yok</span>
+            }
+        </div>
+
+        <h3 class="price-tag">@product.Price.ToString("N2") ₺</h3>
+        <p>@product.Description</p>
+        <p>
+            @if (product.StockQuantity > 0)
+            {
+                <span class="badge bg-success"><i class="bi bi-check-circle" aria-hidden="true"></i> Stokta (@product.StockQuantity adet)</span>
+            }
+            else
+            {
+                <span class="badge bg-danger"><i class="bi bi-x-circle" aria-hidden="true"></i> Stok Yok</span>
+            }
+        </p>
+
+        <div class="d-flex align-items-center gap-2">
+            @if (product.StockQuantity > 0)
+            {
+                <form asp-controller="Cart" asp-action="Add" method="post" class="d-flex align-items-center gap-2">
+                    <input type="hidden" name="productId" value="@product.Id" />
+                    <input type="number" name="quantity" value="1" min="1" max="@product.StockQuantity" class="form-control" style="width:90px;" />
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-cart-plus" aria-hidden="true"></i> Sepete Ekle</button>
+                </form>
+            }
+            @if (Model.IsInWishlist)
+            {
+                <form asp-controller="Wishlist" asp-action="Remove" method="post">
+                    <input type="hidden" name="productId" value="@product.Id" />
+                    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                    <button type="submit" class="btn btn-outline-danger" title="Favorilerden kaldır"><i class="bi bi-heart-fill" aria-hidden="true"></i></button>
+                </form>
+            }
+            else
+            {
+                <form asp-controller="Wishlist" asp-action="Add" method="post">
+                    <input type="hidden" name="productId" value="@product.Id" />
+                    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                    <button type="submit" class="btn btn-outline-secondary" title="Favorilere ekle"><i class="bi bi-heart" aria-hidden="true"></i></button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+<hr class="my-4" />
+
+<h4><i class="bi bi-chat-square-text" aria-hidden="true"></i> Değerlendirmeler</h4>
+
+@if (Model.CanReview)
+{
+    <form asp-controller="Reviews" asp-action="Add" method="post" class="card p-3 mb-4" style="max-width: 500px;">
+        <input type="hidden" name="productId" value="@product.Id" />
+        <input type="hidden" name="productSlug" value="@product.Slug" />
+        <div class="mb-2">
+            <label class="form-label">Puanınız</label>
+            <select name="rating" class="form-select" style="width: auto;">
+                <option value="5">5 - Mükemmel</option>
+                <option value="4">4 - İyi</option>
+                <option value="3">3 - Orta</option>
+                <option value="2">2 - Zayıf</option>
+                <option value="1">1 - Kötü</option>
+            </select>
+        </div>
+        <div class="mb-2">
+            <label class="form-label">Yorumunuz (opsiyonel)</label>
+            <textarea name="comment" class="form-control" rows="2"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm align-self-start">Değerlendirmeyi Gönder</button>
+    </form>
+}
+
+@if (!Model.Reviews.Any())
+{
+    <p class="text-muted">Bu ürün için henüz yorum yapılmamış.</p>
+}
+else
+{
+    <div class="d-flex flex-column gap-3">
+        @foreach (var review in Model.Reviews)
+        {
+            <div class="card p-3" style="max-width: 600px;">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <strong>@(review.User.FirstName != string.Empty ? review.User.FirstName : review.User.Email)</strong>
+                    <span class="text-muted small">@review.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")</span>
+                </div>
+                <partial name="_StarRating" model="(double)review.Rating" />
+                @if (!string.IsNullOrWhiteSpace(review.Comment))
+                {
+                    <p class="mb-0 mt-2">@review.Comment</p>
+                }
+            </div>
+        }
+    </div>
+}
+
+@if (Model.RelatedProducts.Any())
+{
+    <hr class="my-4" />
+    <h4><i class="bi bi-grid-fill" aria-hidden="true"></i> Benzer Ürünler</h4>
+    <div class="row row-cols-1 row-cols-md-4 g-4">
+        @foreach (var related in Model.RelatedProducts)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="product-thumb">
+                        <i class="bi @CategoryIcon.For(related.Category.Slug)" aria-hidden="true"></i>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title"><a asp-action="Details" asp-route-slug="@related.Slug">@related.Name</a></h6>
+                        <p class="card-text price-tag">@related.Price.ToString("N2") ₺</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0">
+                        <a asp-action="Details" asp-route-slug="@related.Slug" class="btn btn-outline-primary btn-sm">Detay</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

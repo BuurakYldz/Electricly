@@ -1,0 +1,76 @@
+@model Electricly.Web.ViewModels.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Siparişi Tamamla";
+}
+
+<h2>Siparişi Tamamla</h2>
+
+<div class="row">
+    <div class="col-md-7">
+        <form asp-action="PlaceOrder" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Address" class="form-label"></label>
+                <textarea asp-for="Address" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="City" class="form-label"></label>
+                    <input asp-for="City" class="form-control" />
+                    <span asp-validation-for="City" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="PostalCode" class="form-label"></label>
+                    <input asp-for="PostalCode" class="form-control" />
+                    <span asp-validation-for="PostalCode" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Phone" class="form-label"></label>
+                <input asp-for="Phone" class="form-control" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg">Siparişi Onayla</button>
+        </form>
+    </div>
+    <div class="col-md-5">
+        <h5>Sipariş Özeti</h5>
+        <ul class="list-group mb-3">
+            @foreach (var item in Model.Cart.Items)
+            {
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>@item.Product.Name x @item.Quantity</span>
+                    <span>@((item.UnitPrice * item.Quantity).ToString("N2")) ₺</span>
+                </li>
+            }
+            <li class="list-group-item d-flex justify-content-between">
+                <span>Ara Toplam</span>
+                <span>@Model.Subtotal.ToString("N2") ₺</span>
+            </li>
+            @if (Model.AppliedCoupon is not null)
+            {
+                <li class="list-group-item d-flex justify-content-between text-success">
+                    <span><i class="bi bi-ticket-perforated" aria-hidden="true"></i> @Model.AppliedCoupon.Code (%@Model.AppliedCoupon.DiscountPercentage.ToString("0.##"))</span>
+                    <span>-@Model.DiscountAmount.ToString("N2") ₺</span>
+                </li>
+            }
+            <li class="list-group-item d-flex justify-content-between fw-bold">
+                <span>Genel Toplam</span>
+                <span>@Model.Total.ToString("N2") ₺</span>
+            </li>
+        </ul>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

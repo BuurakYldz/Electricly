@@ -1,0 +1,33 @@
+@using Electricly.Web.Models
+@using Electricly.Web.Helpers
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+}
+
+<div class="hero-section text-center mb-5">
+    <i class="bi bi-lightning-charge-fill" style="font-size: 2.5rem; color: var(--brand-amber);" aria-hidden="true"></i>
+    <h1 class="display-5 fw-bold mt-2">Electricly</h1>
+    <p class="lead">Elektrik malzemeleri için güvenilir online alışveriş adresiniz.</p>
+    <a asp-controller="Products" asp-action="Index" class="btn btn-primary btn-lg mt-2">
+        <i class="bi bi-search" aria-hidden="true"></i> Ürünleri İncele
+    </a>
+</div>
+
+<h3 class="mb-3">Kategoriler</h3>
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    @foreach (var category in categories)
+    {
+        <div class="col">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="category-icon-circle mx-auto">
+                        <i class="bi @CategoryIcon.For(category.Slug)" aria-hidden="true"></i>
+                    </div>
+                    <h5 class="card-title">@category.Name</h5>
+                    <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@category.Id" class="btn btn-outline-primary btn-sm">Ürünleri Gör</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

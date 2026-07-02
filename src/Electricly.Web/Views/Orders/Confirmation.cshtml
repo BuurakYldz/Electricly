@@ -1,0 +1,13 @@
+@model Electricly.Web.Models.Order
+
+@{
+    ViewData["Title"] = "Sipariş Alındı";
+}
+
+<div class="text-center py-5">
+    <h2 class="text-success">Siparişiniz Alındı!</h2>
+    <p>Sipariş numaranız: <strong>@Model.OrderNumber</strong></p>
+    <p>Toplam Tutar: <strong>@Model.TotalAmount.ToString("N2") ₺</strong></p>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-primary">Sipariş Detayını Gör</a>
+    <a asp-controller="Products" asp-action="Index" class="btn btn-outline-secondary">Alışverişe Devam Et</a>
+</div>
