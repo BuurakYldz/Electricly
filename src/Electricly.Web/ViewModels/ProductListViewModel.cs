@@ -13,6 +13,8 @@ public class ProductListViewModel
     public decimal? MaxPrice { get; set; }
     public string? SelectedBrand { get; set; }
     public bool InStockOnly { get; set; }
+    public int CurrentPage { get; set; }
+    public int TotalPages { get; set; }
     public Dictionary<int, (double Average, int Count)> Ratings { get; set; } = new();
     public HashSet<int> WishlistedProductIds { get; set; } = new();
 }

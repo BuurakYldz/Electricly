@@ -1,0 +1,74 @@
+@model List<CompanyMember>
+
+@{
+    ViewData["Title"] = "Ekip";
+    var isOwner = ViewBag.IsOwner as bool? ?? false;
+}
+
+<partial name="_CompanyNav" />
+
+<h2><i class="bi bi-people" aria-hidden="true"></i> Ekip</h2>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+@if (isOwner)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <h6>Ekibe kullanıcı ekle</h6>
+            <p class="text-muted small mb-2">Eklemek istediğiniz kişinin siteye üye olması gerekir. Eklenen kullanıcı firma panelinin tamamına erişir.</p>
+            <form asp-action="Add" method="post" class="row g-2 align-items-center">
+                <div class="col-auto">
+                    <input type="email" name="email" class="form-control" placeholder="kullanici@ornek.com" required style="width: 280px;" />
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">Ekle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+<table class="table align-middle">
+    <thead>
+        <tr><th>Kullanıcı</th><th>E-posta</th><th>Rol</th><th>Eklenme</th>@if (isOwner) {<th></th>}</tr>
+    </thead>
+    <tbody>
+        @foreach (var member in Model)
+        {
+            <tr>
+                <td>@($"{member.User.FirstName} {member.User.LastName}".Trim())</td>
+                <td>@member.User.Email</td>
+                <td>
+                    @if (member.Role == CompanyMemberRole.Owner)
+                    {
+                        <span class="badge bg-primary">Firma Sahibi</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Üye</span>
+                    }
+                </td>
+                <td>@member.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                @if (isOwner)
+                {
+                    <td>
+                        @if (member.Role != CompanyMemberRole.Owner)
+                        {
+                            <form asp-action="Remove" asp-route-id="@member.Id" method="post" class="d-inline" onsubmit="return confirm('Bu kullanıcıyı ekipten çıkarmak istediğinize emin misiniz?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Çıkar</button>
+                            </form>
+                        }
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>

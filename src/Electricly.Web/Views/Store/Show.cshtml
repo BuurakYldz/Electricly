@@ -1,0 +1,150 @@
+@model Electricly.Web.ViewModels.Company.CompanyStorefrontViewModel
+@using Electricly.Web.Helpers
+
+@{
+    var company = Model.Company;
+    ViewData["Title"] = company.Name;
+}
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="d-flex align-items-center gap-3 mb-2">
+    @if (!string.IsNullOrEmpty(company.LogoUrl))
+    {
+        <img src="@company.LogoUrl" alt="@company.Name" style="max-height: 64px;" />
+    }
+    else
+    {
+        <i class="bi bi-building fs-1 text-muted" aria-hidden="true"></i>
+    }
+    <div>
+        <h2 class="mb-0">@company.Name</h2>
+        <div class="d-flex align-items-center gap-2">
+            <partial name="_StarRating" model="Model.AverageRating" />
+            @if (Model.ReviewCount > 0)
+            {
+                <span class="text-muted small">@Model.AverageRating.ToString("0.0") (@Model.ReviewCount değerlendirme)</span>
+            }
+            else
+            {
+                <span class="text-muted small">Henüz değerlendirilmemiş</span>
+            }
+        </div>
+    </div>
+</div>
+
+<p class="text-muted">
+    @{
+        var trCulture = new System.Globalization.CultureInfo("tr-TR");
+        var memberSince = (company.ApprovedAt ?? company.CreatedAt).ToLocalTime().ToString("MMMM yyyy", trCulture);
+    }
+    <i class="bi bi-calendar3" aria-hidden="true"></i> @memberSince tarihinden beri satıcı
+    | <i class="bi bi-box-seam" aria-hidden="true"></i> @Model.Products.Count ürün
+</p>
+
+@if (!string.IsNullOrWhiteSpace(company.Description))
+{
+    <p>@company.Description</p>
+}
+
+<h4 class="mt-4"><i class="bi bi-box-seam" aria-hidden="true"></i> Ürünleri</h4>
+@if (!Model.Products.Any())
+{
+    <p class="text-muted">Bu satıcının şu anda satışta ürünü yok.</p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+        @foreach (var product in Model.Products)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="product-thumb">
+                        @if (!string.IsNullOrEmpty(product.ImageUrl))
+                        {
+                            <img src="@product.ImageUrl" alt="@product.Name" />
+                        }
+                        else
+                        {
+                            <i class="bi @CategoryIcon.For(product.Category.Slug)" aria-hidden="true"></i>
+                        }
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-1 text-muted">@product.Category.Name</h6>
+                        <h5 class="card-title"><a asp-controller="Products" asp-action="Details" asp-route-slug="@product.Slug">@product.Name</a></h5>
+                        <p class="card-text price-tag">@product.Price.ToString("N2") ₺</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0">
+                        <a asp-controller="Products" asp-action="Details" asp-route-slug="@product.Slug" class="btn btn-outline-primary btn-sm">Detay</a>
+                        <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline">
+                            <input type="hidden" name="productId" value="@product.Id" />
+                            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-cart-plus" aria-hidden="true"></i> Sepete Ekle</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<h4 class="mt-5"><i class="bi bi-chat-square-text" aria-hidden="true"></i> Satıcı Değerlendirmeleri</h4>
+
+@if (Model.CanReview)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <h6>@(Model.UserReview is null ? "Bu satıcıyı değerlendirin" : "Değerlendirmenizi güncelleyin")</h6>
+            <form asp-action="Review" asp-route-slug="@company.Slug" method="post" class="row g-2 align-items-end">
+                <div class="col-auto">
+                    <label class="form-label mb-0">Puan</label>
+                    <select name="rating" class="form-select" style="width:auto;">
+                        @for (var i = 5; i >= 1; i--)
+                        {
+                            <option value="@i" selected="@(Model.UserReview?.Rating == i)">@i</option>
+                        }
+                    </select>
+                </div>
+                <div class="col">
+                    <label class="form-label mb-0">Yorum (opsiyonel)</label>
+                    <input type="text" name="comment" class="form-control" value="@Model.UserReview?.Comment" maxlength="500" />
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">Gönder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+else if (User.Identity?.IsAuthenticated == true)
+{
+    <p class="text-muted small">Satıcıyı değerlendirebilmek için bu satıcıdan teslim edilmiş bir siparişiniz olmalı.</p>
+}
+
+@if (!Model.Reviews.Any())
+{
+    <p class="text-muted">Henüz değerlendirme yapılmamış.</p>
+}
+else
+{
+    @foreach (var review in Model.Reviews)
+    {
+        <div class="border-bottom py-2">
+            <div class="d-flex align-items-center gap-2">
+                <partial name="_StarRating" model="(double)review.Rating" />
+                <strong>@(string.IsNullOrWhiteSpace($"{review.User.FirstName} {review.User.LastName}".Trim()) ? review.User.Email : $"{review.User.FirstName} {review.User.LastName}")</strong>
+                <span class="text-muted small">@review.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")</span>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(review.Comment))
+            {
+                <p class="mb-0 mt-1">@review.Comment</p>
+            }
+        </div>
+    }
+}

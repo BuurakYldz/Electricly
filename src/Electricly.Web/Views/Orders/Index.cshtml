@@ -7,6 +7,11 @@
 
 <h2><i class="bi bi-bag-check" aria-hidden="true"></i> Siparişlerim</h2>
 
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-info">@message</div>
+}
+
 @if (!Model.Any())
 {
     <p>Henüz hiç siparişiniz yok.</p>
@@ -17,8 +22,10 @@ else
         <thead>
             <tr>
                 <th>Sipariş No</th>
+                <th>Satıcı</th>
                 <th>Tarih</th>
                 <th>Durum</th>
+                <th>Ödeme</th>
                 <th>Toplam</th>
                 <th></th>
             </tr>
@@ -28,10 +35,34 @@ else
             {
                 <tr>
                     <td>@order.OrderNumber</td>
+                    <td>@(order.Company?.Name ?? "Electricly")</td>
                     <td>@order.OrderDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
                     <td><span class="badge @OrderStatusBadge.CssClass(order.Status)">@OrderStatusBadge.Label(order.Status)</span></td>
+                    <td>
+                        @switch (order.PaymentStatus)
+                        {
+                            case PaymentStatus.Paid:
+                                <span class="badge bg-success">Ödendi</span>
+                                break;
+                            case PaymentStatus.Failed:
+                                <span class="badge bg-danger">Başarısız</span>
+                                break;
+                            case PaymentStatus.Refunded:
+                                <span class="badge bg-secondary">İade Edildi</span>
+                                break;
+                            default:
+                                <span class="badge bg-warning text-dark">Ödeme Bekliyor</span>
+                                break;
+                        }
+                    </td>
                     <td>@order.TotalAmount.ToString("N2") ₺</td>
-                    <td><a asp-action="Details" asp-route-id="@order.Id" class="btn btn-outline-primary btn-sm">Detay</a></td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-outline-primary btn-sm">Detay</a>
+                        @if (order.PaymentStatus is PaymentStatus.Pending or PaymentStatus.Failed && order.Status != OrderStatus.Cancelled)
+                        {
+                            <a asp-controller="Payment" asp-action="Pay" asp-route-groupNumber="@order.GroupNumber" class="btn btn-primary btn-sm"><i class="bi bi-credit-card" aria-hidden="true"></i> Öde</a>
+                        }
+                    </td>
                 </tr>
             }
         </tbody>

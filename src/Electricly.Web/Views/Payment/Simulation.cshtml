@@ -1,0 +1,26 @@
+@{
+    ViewData["Title"] = "Ödeme (Simülasyon)";
+    var groupNumber = ViewBag.GroupNumber as string;
+    var amount = (decimal)ViewBag.Amount;
+}
+
+<div class="row justify-content-center py-5">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-body text-center">
+                <h4><i class="bi bi-credit-card" aria-hidden="true"></i> Ödeme Simülasyonu</h4>
+                <p class="text-muted">Gerçek ödeme sağlayıcısı bağlandığında bu sayfanın yerini bankanın 3D Secure ekranı alacak.</p>
+                <p>Sipariş grubu: <strong>@groupNumber</strong></p>
+                <h3 class="price-tag">@amount.ToString("N2") ₺</h3>
+                <form asp-action="Callback" method="post" class="d-inline">
+                    <input type="hidden" name="token" value="FAKE-OK-@groupNumber" />
+                    <button type="submit" class="btn btn-success btn-lg"><i class="bi bi-check-circle" aria-hidden="true"></i> Ödemeyi Onayla</button>
+                </form>
+                <form asp-action="Callback" method="post" class="d-inline">
+                    <input type="hidden" name="token" value="FAKE-FAIL-@groupNumber" />
+                    <button type="submit" class="btn btn-outline-danger btn-lg">Ödemeyi Reddet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

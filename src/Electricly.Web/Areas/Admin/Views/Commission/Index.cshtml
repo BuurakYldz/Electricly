@@ -1,0 +1,81 @@
+@model Electricly.Web.Services.CommissionReportData
+
+@{
+    ViewData["Title"] = "Komisyon Raporu";
+}
+
+<partial name="_AdminNav" />
+
+<h2>Komisyon Raporu</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card p-3">
+            <span class="text-muted small">Toplam Kazanılan Komisyon</span>
+            <span class="fs-4 fw-bold price-tag">@Model.TotalCommissionEarned.ToString("N2") ₺</span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <span class="text-muted small">Teslim Edilen Sipariş Tutarı</span>
+            <span class="fs-4 fw-bold">@Model.TotalDeliveredOrderValue.ToString("N2") ₺</span>
+        </div>
+    </div>
+</div>
+
+<div class="card p-3 mb-4">
+    <h6>Son 30 Gün Komisyon</h6>
+    <canvas id="commissionChart" height="90"></canvas>
+</div>
+
+<div class="card p-3 mb-4">
+    <h6>Firma Bazlı Komisyon</h6>
+    @if (!Model.ByCompany.Any())
+    {
+        <p class="text-muted mb-0">Henüz teslim edilmiş firma siparişi yok.</p>
+    }
+    else
+    {
+        <table class="table mb-0">
+            <thead>
+                <tr><th>Firma</th><th>Satılan Adet</th><th>Brüt Satış</th><th>Komisyon</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var company in Model.ByCompany)
+                {
+                    <tr>
+                        <td>@company.CompanyName</td>
+                        <td>@company.DeliveredItemCount</td>
+                        <td>@company.GrossSales.ToString("N2") ₺</td>
+                        <td>@company.CommissionEarned.ToString("N2") ₺</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script>
+        const ctx = document.getElementById('commissionChart');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CommissionLast30Days.Select(d => d.Date.ToString("dd.MM")))),
+                datasets: [{
+                    label: 'Komisyon (₺)',
+                    data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CommissionLast30Days.Select(d => d.Amount))),
+                    borderColor: '#ffb020',
+                    backgroundColor: 'rgba(255, 176, 32, 0.15)',
+                    fill: true,
+                    tension: 0.25
+                }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    </script>
+}

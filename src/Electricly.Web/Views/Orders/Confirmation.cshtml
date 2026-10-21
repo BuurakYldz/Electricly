@@ -1,13 +1,35 @@
-@model Electricly.Web.Models.Order
+@model List<Electricly.Web.Models.Order>
 
 @{
     ViewData["Title"] = "Sipariş Alındı";
+    var grandTotal = Model.Sum(o => o.TotalAmount);
 }
 
 <div class="text-center py-5">
     <h2 class="text-success">Siparişiniz Alındı!</h2>
-    <p>Sipariş numaranız: <strong>@Model.OrderNumber</strong></p>
-    <p>Toplam Tutar: <strong>@Model.TotalAmount.ToString("N2") ₺</strong></p>
-    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-primary">Sipariş Detayını Gör</a>
+    <p>Genel Toplam: <strong>@grandTotal.ToString("N2") ₺</strong></p>
+
+    @if (Model.Count > 1)
+    {
+        <p class="text-muted">Sepetinizdeki ürünler @Model.Count farklı satıcıdan geldiği için siparişiniz @Model.Count ayrı sipariş olarak oluşturuldu. Her biri kendi teslimat sürecini bağımsız olarak izleyecek.</p>
+    }
+
+    <table class="table text-start">
+        <thead>
+            <tr><th>Sipariş No</th><th>Satıcı</th><th>Tutar</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var order in Model)
+            {
+                <tr>
+                    <td>@order.OrderNumber</td>
+                    <td>@(order.Company?.Name ?? "Electricly")</td>
+                    <td>@order.TotalAmount.ToString("N2") ₺</td>
+                    <td><a asp-action="Details" asp-route-id="@order.Id" class="btn btn-outline-primary btn-sm">Detay</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
     <a asp-controller="Products" asp-action="Index" class="btn btn-outline-secondary">Alışverişe Devam Et</a>
 </div>

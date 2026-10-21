@@ -3,7 +3,13 @@
 }
 <ul class="nav nav-pills mb-4">
     <li class="nav-item">
+        <a class="nav-link @(current == "Dashboard" ? "active" : "")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i> Panel</a>
+    </li>
+    <li class="nav-item">
         <a class="nav-link @(current == "Products" ? "active" : "")" asp-area="Admin" asp-controller="Products" asp-action="Index"><i class="bi bi-box-seam" aria-hidden="true"></i> Ürünler</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(current == "ProductModeration" ? "active" : "")" asp-area="Admin" asp-controller="ProductModeration" asp-action="Index"><i class="bi bi-patch-check" aria-hidden="true"></i> Ürün Onayı</a>
     </li>
     <li class="nav-item">
         <a class="nav-link @(current == "Categories" ? "active" : "")" asp-area="Admin" asp-controller="Categories" asp-action="Index"><i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i> Kategoriler</a>
@@ -12,6 +18,21 @@
         <a class="nav-link @(current == "Orders" ? "active" : "")" asp-area="Admin" asp-controller="Orders" asp-action="Index"><i class="bi bi-receipt" aria-hidden="true"></i> Siparişler</a>
     </li>
     <li class="nav-item">
+        <a class="nav-link @(current == "Refunds" ? "active" : "")" asp-area="Admin" asp-controller="Refunds" asp-action="Index"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> İadeler</a>
+    </li>
+    <li class="nav-item">
         <a class="nav-link @(current == "Coupons" ? "active" : "")" asp-area="Admin" asp-controller="Coupons" asp-action="Index"><i class="bi bi-ticket-perforated" aria-hidden="true"></i> Kuponlar</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(current == "Companies" ? "active" : "")" asp-area="Admin" asp-controller="Companies" asp-action="Index"><i class="bi bi-building" aria-hidden="true"></i> Firmalar</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(current == "Commission" ? "active" : "")" asp-area="Admin" asp-controller="Commission" asp-action="Index"><i class="bi bi-percent" aria-hidden="true"></i> Komisyon</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(current == "Payouts" ? "active" : "")" asp-area="Admin" asp-controller="Payouts" asp-action="Index"><i class="bi bi-cash-stack" aria-hidden="true"></i> Hakedişler</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(current == "Settings" ? "active" : "")" asp-area="Admin" asp-controller="Settings" asp-action="Index"><i class="bi bi-gear" aria-hidden="true"></i> Ayarlar</a>
     </li>
 </ul>

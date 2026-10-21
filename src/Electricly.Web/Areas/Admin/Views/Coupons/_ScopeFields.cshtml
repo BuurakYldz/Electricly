@@ -1,0 +1,49 @@
+@model Electricly.Web.ViewModels.Admin.CouponFormViewModel
+
+<div class="mb-3">
+    <label class="form-label">Kapsam</label>
+    <div class="d-flex gap-3">
+        <div class="form-check">
+            <input class="form-check-input scope-radio" type="radio" name="Scope" id="scopeAll" value="All" @(Model.Scope == "All" ? "checked" : "") />
+            <label class="form-check-label" for="scopeAll">Tüm Sepet</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input scope-radio" type="radio" name="Scope" id="scopeProduct" value="Product" @(Model.Scope == "Product" ? "checked" : "") />
+            <label class="form-check-label" for="scopeProduct">Belirli Ürün</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input scope-radio" type="radio" name="Scope" id="scopeCategory" value="Category" @(Model.Scope == "Category" ? "checked" : "") />
+            <label class="form-check-label" for="scopeCategory">Belirli Kategori</label>
+        </div>
+    </div>
+</div>
+
+<div class="mb-3 scope-field" id="scopeProductField" style="@(Model.Scope == "Product" ? "" : "display:none;")">
+    <label asp-for="ProductId" class="form-label"></label>
+    <select asp-for="ProductId" asp-items="Model.ProductOptions" class="form-select">
+        <option value="">-- Ürün Seçiniz --</option>
+    </select>
+    <span asp-validation-for="ProductId" class="text-danger"></span>
+</div>
+
+<div class="mb-3 scope-field" id="scopeCategoryField" style="@(Model.Scope == "Category" ? "" : "display:none;")">
+    <label asp-for="CategoryId" class="form-label"></label>
+    <select asp-for="CategoryId" asp-items="Model.CategoryOptions" class="form-select">
+        <option value="">-- Kategori Seçiniz --</option>
+    </select>
+    <span asp-validation-for="CategoryId" class="text-danger"></span>
+</div>
+
+<script>
+    (function () {
+        function updateScopeFields() {
+            var selected = document.querySelector('input[name="Scope"]:checked').value;
+            document.getElementById('scopeProductField').style.display = selected === 'Product' ? '' : 'none';
+            document.getElementById('scopeCategoryField').style.display = selected === 'Category' ? '' : 'none';
+        }
+        document.querySelectorAll('.scope-radio').forEach(function (radio) {
+            radio.addEventListener('change', updateScopeFields);
+        });
+        updateScopeFields();
+    })();
+</script>

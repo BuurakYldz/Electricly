@@ -18,6 +18,18 @@ public class HomeController(IProductService productService) : Controller
         return View();
     }
 
+    [Route("sozlesmeler/mesafeli-satis")]
+    public IActionResult DistanceSalesAgreement()
+    {
+        return View();
+    }
+
+    [Route("sozlesmeler/on-bilgilendirme")]
+    public IActionResult PreliminaryInformation()
+    {
+        return View();
+    }
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

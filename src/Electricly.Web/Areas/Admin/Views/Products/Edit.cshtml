@@ -6,7 +6,7 @@
 
 <h2>Ürün Düzenle</h2>
 
-<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
     <input type="hidden" asp-for="Id" />
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <div class="mb-3">
@@ -44,9 +44,21 @@
             <span asp-validation-for="StockQuantity" class="text-danger"></span>
         </div>
     </div>
+    <div class="mb-3" style="max-width: 200px;">
+        <label asp-for="LowStockThreshold" class="form-label"></label>
+        <input asp-for="LowStockThreshold" class="form-control" />
+        <span asp-validation-for="LowStockThreshold" class="text-danger"></span>
+        <div class="form-text">Stok bu değerin altına düştüğünde uyarı gösterilir.</div>
+    </div>
     <div class="mb-3">
-        <label asp-for="ImageUrl" class="form-label"></label>
-        <input asp-for="ImageUrl" class="form-control" />
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" alt="" style="max-height: 120px;" class="d-block mb-2 rounded border" />
+        }
+        <label asp-for="ImageFile" class="form-label"></label>
+        <input asp-for="ImageFile" type="file" accept="image/png,image/jpeg,image/webp" class="form-control" />
+        <span asp-validation-for="ImageFile" class="text-danger"></span>
+        <div class="form-text">JPG, PNG veya WebP, en fazla 5MB. Boş bırakılırsa mevcut görsel korunur.</div>
     </div>
     <div class="mb-3">
         <label asp-for="CategoryId" class="form-label"></label>

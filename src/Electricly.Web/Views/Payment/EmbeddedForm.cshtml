@@ -1,0 +1,11 @@
+@model string
+@{
+    ViewData["Title"] = "Ödeme";
+}
+
+<h2><i class="bi bi-credit-card" aria-hidden="true"></i> Ödeme</h2>
+<div class="row justify-content-center py-3">
+    <div class="col-md-6">
+        @Html.Raw(Model)
+    </div>
+</div>

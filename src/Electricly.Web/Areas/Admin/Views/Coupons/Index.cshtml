@@ -18,7 +18,7 @@
 
 <table class="table">
     <thead>
-        <tr><th>Kod</th><th>İndirim</th><th>Son Geçerlilik</th><th>Aktif</th><th></th></tr>
+        <tr><th>Kod</th><th>İndirim</th><th>Satıcı</th><th>Kapsam</th><th>Son Geçerlilik</th><th>Aktif</th><th></th></tr>
     </thead>
     <tbody>
         @foreach (var coupon in Model)
@@ -26,6 +26,21 @@
             <tr>
                 <td>@coupon.Code</td>
                 <td>%@coupon.DiscountPercentage.ToString("0.##")</td>
+                <td>@(coupon.Company?.Name ?? "Electricly")</td>
+                <td>
+                    @if (coupon.ProductId.HasValue)
+                    {
+                        <span class="badge bg-info text-dark">Ürün: @coupon.Product?.Name</span>
+                    }
+                    else if (coupon.CategoryId.HasValue)
+                    {
+                        <span class="badge bg-info text-dark">Kategori: @coupon.Category?.Name</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Tüm Sepet</span>
+                    }
+                </td>
                 <td>@(coupon.ExpiryDate?.ToString("dd.MM.yyyy") ?? "Süresiz")</td>
                 <td>@(coupon.IsActive ? "Evet" : "Hayır")</td>
                 <td>

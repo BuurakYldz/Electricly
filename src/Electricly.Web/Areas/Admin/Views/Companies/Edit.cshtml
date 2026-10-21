@@ -1,0 +1,67 @@
+@model Electricly.Web.ViewModels.Admin.CompanyFormViewModel
+
+@{
+    ViewData["Title"] = "Firma Düzenle";
+}
+
+<partial name="_AdminNav" />
+
+<h2>Firma Düzenle</h2>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<dl class="row">
+    <dt class="col-sm-3">Firma Adı</dt>
+    <dd class="col-sm-9">@Model.Name</dd>
+    <dt class="col-sm-3">Vergi No</dt>
+    <dd class="col-sm-9">@Model.TaxNumber</dd>
+    <dt class="col-sm-3">İletişim</dt>
+    <dd class="col-sm-9">@Model.ContactEmail / @Model.ContactPhone</dd>
+    <dt class="col-sm-3">Durum</dt>
+    <dd class="col-sm-9">@Model.Status</dd>
+    <dt class="col-sm-3">Ödeme Kuruluşu Kaydı</dt>
+    <dd class="col-sm-9">
+        @if (!string.IsNullOrEmpty(Model.SubMerchantKey))
+        {
+            <span class="badge bg-success">Kayıtlı</span> <code class="small">@Model.SubMerchantKey</code>
+        }
+        else
+        {
+            <span class="badge bg-warning text-dark">Kayıt Yok</span>
+            <form asp-action="RegisterSubMerchant" asp-route-id="@Model.Id" method="post" class="d-inline ms-2">
+                <button type="submit" class="btn btn-outline-primary btn-sm">Ödeme kuruluşuna kaydet</button>
+            </form>
+            <div class="form-text">Kayıt için firmanın IBAN bilgisi girilmiş olmalıdır.</div>
+        }
+    </dd>
+</dl>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" style="max-width: 400px;">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="CommissionRateOverride" class="form-label"></label>
+        <input asp-for="CommissionRateOverride" class="form-control" />
+        <span asp-validation-for="CommissionRateOverride" class="text-danger"></span>
+        <div class="form-text">Boş bırakılırsa genel varsayılan komisyon oranı kullanılır.</div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Iban" class="form-label"></label>
+        <input asp-for="Iban" class="form-control" maxlength="26" />
+        <span asp-validation-for="Iban" class="text-danger"></span>
+        <div class="form-text">Hakediş ödemelerinin gönderileceği hesap.</div>
+    </div>
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

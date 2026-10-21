@@ -1,0 +1,59 @@
+@model List<Coupon>
+
+@{
+    ViewData["Title"] = "Kuponlarım";
+}
+
+<partial name="_CompanyNav" />
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-ticket-perforated" aria-hidden="true"></i> Kuponlarım</h2>
+    <a asp-action="Create" class="btn btn-primary">Yeni Kupon</a>
+</div>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz kupon oluşturmadınız. Kuponlarınız yalnızca sizin ürünlerinizde geçerli olur.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr><th>Kod</th><th>İndirim</th><th>Kapsam</th><th>Son Kullanma</th><th>Durum</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var coupon in Model)
+            {
+                <tr>
+                    <td><code>@coupon.Code</code></td>
+                    <td>%@coupon.DiscountPercentage.ToString("0.##")</td>
+                    <td>@(coupon.Product?.Name ?? "Tüm ürünlerim")</td>
+                    <td>@(coupon.ExpiryDate?.ToLocalTime().ToString("dd.MM.yyyy") ?? "Süresiz")</td>
+                    <td>
+                        @if (coupon.IsActive)
+                        {
+                            <span class="badge bg-success">Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Pasif</span>
+                        }
+                    </td>
+                    <td>
+                        <form asp-action="ToggleActive" asp-route-id="@coupon.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">@(coupon.IsActive ? "Pasifleştir" : "Aktifleştir")</button>
+                        </form>
+                        <form asp-action="Delete" asp-route-id="@coupon.Id" method="post" class="d-inline" onsubmit="return confirm('Kuponu silmek istediğinize emin misiniz?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

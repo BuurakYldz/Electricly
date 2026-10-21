@@ -87,7 +87,14 @@
                 <div class="col">
                     <div class="card h-100">
                         <div class="product-thumb">
-                            <i class="bi @CategoryIcon.For(product.Category.Slug)" aria-hidden="true"></i>
+                            @if (!string.IsNullOrEmpty(product.ImageUrl))
+                            {
+                                <img src="@product.ImageUrl" alt="@product.Name" />
+                            }
+                            else
+                            {
+                                <i class="bi @CategoryIcon.For(product.Category.Slug)" aria-hidden="true"></i>
+                            }
                         </div>
                         <div class="card-body">
                             <h6 class="card-subtitle mb-1 text-muted">@product.Category.Name</h6>
@@ -129,5 +136,37 @@
                 </div>
             }
         </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Sayfalama" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-categoryId="@Model.SelectedCategoryId" asp-route-search="@Model.SearchTerm"
+                           asp-route-minPrice="@Model.MinPrice" asp-route-maxPrice="@Model.MaxPrice"
+                           asp-route-brand="@Model.SelectedBrand" asp-route-inStockOnly="@Model.InStockOnly"
+                           asp-route-page="@(Model.CurrentPage - 1)">Önceki</a>
+                    </li>
+                    @for (var i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                            <a class="page-link" asp-action="Index"
+                               asp-route-categoryId="@Model.SelectedCategoryId" asp-route-search="@Model.SearchTerm"
+                               asp-route-minPrice="@Model.MinPrice" asp-route-maxPrice="@Model.MaxPrice"
+                               asp-route-brand="@Model.SelectedBrand" asp-route-inStockOnly="@Model.InStockOnly"
+                               asp-route-page="@i">@i</a>
+                        </li>
+                    }
+                    <li class="page-item @(Model.CurrentPage >= Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-categoryId="@Model.SelectedCategoryId" asp-route-search="@Model.SearchTerm"
+                           asp-route-minPrice="@Model.MinPrice" asp-route-maxPrice="@Model.MaxPrice"
+                           asp-route-brand="@Model.SelectedBrand" asp-route-inStockOnly="@Model.InStockOnly"
+                           asp-route-page="@(Model.CurrentPage + 1)">Sonraki</a>
+                    </li>
+                </ul>
+            </nav>
+        }
     </div>
 </div>

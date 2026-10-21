@@ -1,0 +1,29 @@
+@{
+    var current = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<ul class="nav nav-pills mb-4">
+    <li class="nav-item">
+        <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-arrow-left-circle" aria-hidden="true"></i> Mağazaya Dön</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(current == "Dashboard" ? "active" : "")" asp-area="Seller" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i> Panel</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(current == "Products" ? "active" : "")" asp-area="Seller" asp-controller="Products" asp-action="Index"><i class="bi bi-box-seam" aria-hidden="true"></i> Ürünlerim</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(current == "Orders" ? "active" : "")" asp-area="Seller" asp-controller="Orders" asp-action="Index"><i class="bi bi-receipt" aria-hidden="true"></i> Siparişlerim</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(current == "Refunds" ? "active" : "")" asp-area="Seller" asp-controller="Refunds" asp-action="Index"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> İadeler</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(current == "Earnings" ? "active" : "")" asp-area="Seller" asp-controller="Earnings" asp-action="Index"><i class="bi bi-cash-stack" aria-hidden="true"></i> Hakedişlerim</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(current == "Coupons" ? "active" : "")" asp-area="Seller" asp-controller="Coupons" asp-action="Index"><i class="bi bi-ticket-perforated" aria-hidden="true"></i> Kuponlarım</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(current == "Team" ? "active" : "")" asp-area="Seller" asp-controller="Team" asp-action="Index"><i class="bi bi-people" aria-hidden="true"></i> Ekip</a>
+    </li>
+</ul>

@@ -1,0 +1,86 @@
+@model List<Company>
+
+@{
+    ViewData["Title"] = "Firmalar";
+}
+
+<partial name="_AdminNav" />
+
+<h2>Firmalar</h2>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+
+<table class="table">
+    <thead>
+        <tr><th>Firma</th><th>Sahip</th><th>Vergi No</th><th>Durum</th><th>Komisyon</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var company in Model)
+        {
+            <tr>
+                <td>@company.Name</td>
+                <td>@company.OwnerUser.Email</td>
+                <td>@company.TaxNumber</td>
+                <td>
+                    @switch (company.Status)
+                    {
+                        case CompanyStatus.Pending:
+                            <span class="badge bg-warning text-dark">Onay Bekliyor</span>
+                            break;
+                        case CompanyStatus.Approved:
+                            <span class="badge bg-success">Onaylı</span>
+                            break;
+                        case CompanyStatus.Rejected:
+                            <span class="badge bg-danger">Reddedildi</span>
+                            break;
+                        case CompanyStatus.Suspended:
+                            <span class="badge bg-secondary">Askıya Alındı</span>
+                            break;
+                    }
+                </td>
+                <td>@(company.CommissionRateOverride.HasValue ? $"%{company.CommissionRateOverride:0.##}" : "Varsayılan")</td>
+                <td>
+                    <div class="d-flex gap-1 flex-wrap">
+                        <a asp-action="Edit" asp-route-id="@company.Id" class="btn btn-outline-secondary btn-sm">Düzenle</a>
+                        @if (company.Status == CompanyStatus.Pending)
+                        {
+                            <form asp-action="Approve" asp-route-id="@company.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-success btn-sm">Onayla</button>
+                            </form>
+                            <form asp-action="Reject" asp-route-id="@company.Id" method="post" class="d-inline" onsubmit="return promptReject(this);">
+                                <input type="hidden" name="reason" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Reddet</button>
+                            </form>
+                        }
+                        @if (company.Status == CompanyStatus.Approved)
+                        {
+                            <form asp-action="Suspend" asp-route-id="@company.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-warning btn-sm">Askıya Al</button>
+                            </form>
+                        }
+                        @if (company.Status == CompanyStatus.Suspended)
+                        {
+                            <form asp-action="Reactivate" asp-route-id="@company.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-success btn-sm">Aktifleştir</button>
+                            </form>
+                        }
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script>
+        function promptReject(form) {
+            const reason = prompt('Red sebebini girin:');
+            if (reason === null) return false;
+            form.querySelector('input[name="reason"]').value = reason;
+            return true;
+        }
+    </script>
+}

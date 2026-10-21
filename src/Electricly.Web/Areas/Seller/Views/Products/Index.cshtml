@@ -1,0 +1,77 @@
+@model List<Product>
+
+@{
+    ViewData["Title"] = "Ürünlerim";
+}
+
+<partial name="_CompanyNav" />
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Ürünlerim</h2>
+    <a asp-action="Create" class="btn btn-primary">Yeni Ürün</a>
+</div>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+
+<table class="table align-middle">
+    <thead>
+        <tr><th></th><th>Ad</th><th>Kategori</th><th>Fiyat</th><th>Stok</th><th>Aktif</th><th>Onay</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var product in Model)
+        {
+            <tr>
+                <td>
+                    @if (!string.IsNullOrEmpty(product.ImageUrl))
+                    {
+                        <img src="@product.ImageUrl" alt="@product.Name" class="product-thumb-sm" />
+                    }
+                    else
+                    {
+                        <div class="product-thumb-sm d-flex align-items-center justify-content-center bg-light">
+                            <i class="bi bi-box-seam text-muted" aria-hidden="true"></i>
+                        </div>
+                    }
+                </td>
+                <td>@product.Name</td>
+                <td>@product.Category.Name</td>
+                <td>@product.Price.ToString("N2") ₺</td>
+                <td>
+                    @product.StockQuantity
+                    @if (product.IsActive && product.StockQuantity <= product.LowStockThreshold)
+                    {
+                        <span class="badge bg-danger" title="Düşük stok eşiği: @product.LowStockThreshold"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Düşük</span>
+                    }
+                </td>
+                <td>@(product.IsActive ? "Evet" : "Hayır")</td>
+                <td>
+                    @switch (product.ApprovalStatus)
+                    {
+                        case ProductApprovalStatus.Approved:
+                            <span class="badge bg-success">Onaylı</span>
+                            break;
+                        case ProductApprovalStatus.Pending:
+                            <span class="badge bg-warning text-dark">Onay Bekliyor</span>
+                            break;
+                        case ProductApprovalStatus.Rejected:
+                            <span class="badge bg-danger" title="@product.ModerationNote">Reddedildi</span>
+                            @if (product.ModerationNote is not null)
+                            {
+                                <div class="text-danger small">@product.ModerationNote</div>
+                            }
+                            break;
+                    }
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@product.Id" class="btn btn-outline-secondary btn-sm">Düzenle</a>
+                    <form asp-action="Delete" asp-route-id="@product.Id" method="post" class="d-inline" onsubmit="return confirm('Ürünü silmek istediğinize emin misiniz?');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

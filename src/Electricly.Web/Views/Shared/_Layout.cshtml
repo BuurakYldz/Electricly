@@ -17,6 +17,16 @@
     <link rel="stylesheet" href="~/Electricly.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
+    @* Dekoratif 3B arka plan katmanı: tıklamayı engellemez, ekran okuyuculardan gizlidir *@
+    <div class="scene-3d" aria-hidden="true">
+        <span class="scene-3d__shape scene-3d__shape--1"></span>
+        <span class="scene-3d__shape scene-3d__shape--2"></span>
+        <span class="scene-3d__shape scene-3d__shape--3"></span>
+        <span class="scene-3d__shape scene-3d__shape--4"></span>
+    </div>
+    @{
+        var isSellerWorkspace = ViewContext.RouteData.Values["area"]?.ToString() == "Seller";
+    }
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-electricly mb-4">
             <div class="container-fluid">
@@ -27,45 +37,75 @@
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Products" asp-action="Index">Ürünler</a>
-                        </li>
-                        @if (SignInManager.IsSignedIn(User))
-                        {
+                @if (isSellerWorkspace)
+                {
+                    <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                        <ul class="navbar-nav flex-grow-1">
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Orders" asp-action="Index">Siparişlerim</a>
+                                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">
+                                    <i class="bi bi-arrow-left-circle" aria-hidden="true"></i> Mağazaya Dön
+                                </a>
                             </li>
-                            @if (User.IsInRole("Admin"))
+                        </ul>
+                        <partial name="_LoginPartial" />
+                    </div>
+                }
+                else
+                {
+                    <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                        <ul class="navbar-nav flex-grow-1">
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Products" asp-action="Index">Ürünler</a>
+                            </li>
+                            @if (SignInManager.IsSignedIn(User))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-area="Admin" asp-controller="Products" asp-action="Index">Yönetim Paneli</a>
+                                    <a class="nav-link" asp-area="" asp-controller="Orders" asp-action="Index">Siparişlerim</a>
+                                </li>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <li class="nav-item">
+                                        <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Yönetim Paneli</a>
+                                    </li>
+                                }
+                                else if (User.IsInRole("Company"))
+                                {
+                                    <li class="nav-item d-flex align-items-center">
+                                        <a class="btn btn-warning btn-sm fw-semibold" asp-area="Seller" asp-controller="Dashboard" asp-action="Index">
+                                            <i class="bi bi-shop" aria-hidden="true"></i> Firma Panelim
+                                        </a>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li class="nav-item">
+                                        <a class="nav-link" asp-area="" asp-controller="CompanyRegistration" asp-action="Index">Firma Ol</a>
+                                    </li>
+                                }
+                            }
+                        </ul>
+                        <ul class="navbar-nav">
+                            @if (SignInManager.IsSignedIn(User))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Wishlist" asp-action="Index">
+                                        <i class="bi bi-heart" aria-hidden="true"></i> Favorilerim
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Cart" asp-action="Index">
+                                        <i class="bi bi-cart3" aria-hidden="true"></i>
+                                        Sepetim (@(await CartService.GetCartItemCountAsync(UserManager.GetUserId(User)!)))
+                                    </a>
                                 </li>
                             }
-                        }
-                    </ul>
-                    <ul class="navbar-nav">
-                        @if (SignInManager.IsSignedIn(User))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Wishlist" asp-action="Index">
-                                    <i class="bi bi-heart" aria-hidden="true"></i> Favorilerim
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Cart" asp-action="Index">
-                                    <i class="bi bi-cart3" aria-hidden="true"></i>
-                                    Sepetim (@(await CartService.GetCartItemCountAsync(UserManager.GetUserId(User)!)))
-                                </a>
-                            </li>
-                        }
-                    </ul>
-                    <partial name="_LoginPartial" />
-                </div>
+                        </ul>
+                        <partial name="_LoginPartial" />
+                    </div>
+                }
             </div>
         </nav>
     </header>
@@ -81,7 +121,10 @@
                 <i class="bi bi-lightning-charge-fill" style="color: var(--brand-amber);" aria-hidden="true"></i>
                 <strong class="text-white">Electricly</strong>
             </div>
-            &copy; 2026 - Electricly - <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
+            &copy; 2026 - Electricly -
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a> |
+            <a asp-area="" asp-controller="Home" asp-action="DistanceSalesAgreement">Mesafeli Satış Sözleşmesi</a> |
+            <a asp-area="" asp-controller="Home" asp-action="PreliminaryInformation">Ön Bilgilendirme Formu</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

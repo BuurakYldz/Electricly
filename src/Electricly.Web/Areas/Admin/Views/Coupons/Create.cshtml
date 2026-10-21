@@ -23,6 +23,7 @@
         <input asp-for="ExpiryDate" class="form-control" style="width:200px;" />
         <span asp-validation-for="ExpiryDate" class="text-danger"></span>
     </div>
+    <partial name="_ScopeFields" model="Model" />
     <div class="form-check mb-3">
         <input asp-for="IsActive" class="form-check-input" />
         <label asp-for="IsActive" class="form-check-label"></label>

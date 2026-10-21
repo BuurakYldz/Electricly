@@ -28,6 +28,29 @@ builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IWishlistService, WishlistService>();
 builder.Services.AddScoped<ICouponService, CouponService>();
+builder.Services.AddScoped<IProductImportService, ProductImportService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<ICompanyDashboardService, CompanyDashboardService>();
+builder.Services.AddScoped<ICommissionReportService, CommissionReportService>();
+builder.Services.AddScoped<IPayoutService, PayoutService>();
+builder.Services.AddScoped<IStockService, StockService>();
+builder.Services.AddScoped<IRefundService, RefundService>();
+builder.Services.AddHostedService<AbandonedOrderCleanupService>();
+
+// Ödeme sağlayıcısı: Payment:Provider = "Iyzico" ise gerçek adaptör, aksi halde simülasyon.
+// iyzico anahtarları user-secrets'ta tutulur (Payment:Iyzico:ApiKey / SecretKey).
+builder.Services.AddHttpContextAccessor();
+builder.Services.Configure<Electricly.Web.Services.Payments.IyzicoOptions>(
+    builder.Configuration.GetSection(Electricly.Web.Services.Payments.IyzicoOptions.SectionName));
+if (string.Equals(builder.Configuration["Payment:Provider"], "Iyzico", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddScoped<Electricly.Web.Services.Payments.IPaymentGateway, Electricly.Web.Services.Payments.IyzicoPaymentGateway>();
+}
+else
+{
+    builder.Services.AddScoped<Electricly.Web.Services.Payments.IPaymentGateway, Electricly.Web.Services.Payments.FakePaymentGateway>();
+}
+builder.Services.AddScoped<IProductImageService, ProductImageService>();
 
 var app = builder.Build();
 
@@ -46,6 +69,7 @@ else
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthorization();

@@ -1,0 +1,51 @@
+@model Electricly.Web.Services.ProductImportResult
+
+@{
+    ViewData["Title"] = "Toplu Ürün İçe Aktarma";
+}
+
+<partial name="_AdminNav" />
+
+<h2><i class="bi bi-upload" aria-hidden="true"></i> Toplu Ürün İçe Aktarma</h2>
+
+<div class="card p-3 mb-4" style="max-width: 600px;">
+    <p class="mb-2">CSV veya Excel (.xlsx) dosyası yükleyerek ürünleri toplu olarak oluşturabilir veya güncelleyebilirsiniz.</p>
+    <p class="mb-2">Eşleştirme <strong>SKU</strong> alanına göre yapılır: aynı SKU varsa ürün güncellenir, yoksa yeni ürün oluşturulur.</p>
+    <p class="mb-3">
+        Zorunlu sütunlar: <code>Name, Sku, Price, CategoryName</code><br />
+        Opsiyonel sütunlar: <code>Slug, Brand, Description, StockQuantity, LowStockThreshold, ImageUrl, IsActive</code>
+    </p>
+    <a asp-action="ImportTemplate" class="btn btn-outline-secondary btn-sm align-self-start mb-3"><i class="bi bi-download" aria-hidden="true"></i> Örnek CSV Şablonu İndir</a>
+
+    <form asp-action="Import" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="All" class="text-danger mb-2"></div>
+        <div class="mb-3">
+            <input type="file" name="file" class="form-control" accept=".csv,.xlsx" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Yükle ve İçe Aktar</button>
+    </form>
+</div>
+
+@if (Model.Created > 0 || Model.Updated > 0 || Model.Errors.Any())
+{
+    <div class="card p-3" style="max-width: 700px;">
+        <h5>Sonuç</h5>
+        <p>
+            <span class="badge bg-success">@Model.Created oluşturuldu</span>
+            <span class="badge bg-primary">@Model.Updated güncellendi</span>
+            @if (Model.Errors.Any())
+            {
+                <span class="badge bg-danger">@Model.Errors.Count hata</span>
+            }
+        </p>
+        @if (Model.Errors.Any())
+        {
+            <ul class="text-danger small">
+                @foreach (var error in Model.Errors)
+                {
+                    <li>@error</li>
+                }
+            </ul>
+        }
+    </div>
+}

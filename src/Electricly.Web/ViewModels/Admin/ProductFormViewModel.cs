@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Electricly.Web.ViewModels.Admin;
@@ -31,8 +32,14 @@ public class ProductFormViewModel
     [Display(Name = "Stok Adedi")]
     public int StockQuantity { get; set; }
 
-    [Display(Name = "Görsel URL")]
+    [Range(0, int.MaxValue, ErrorMessage = "Düşük stok eşiği negatif olamaz.")]
+    [Display(Name = "Düşük Stok Eşiği")]
+    public int LowStockThreshold { get; set; } = 10;
+
     public string? ImageUrl { get; set; }
+
+    [Display(Name = "Ürün Görseli")]
+    public IFormFile? ImageFile { get; set; }
 
     [Display(Name = "Aktif")]
     public bool IsActive { get; set; } = true;

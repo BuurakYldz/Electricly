@@ -39,6 +39,16 @@
                 <span asp-validation-for="Phone" class="text-danger"></span>
             </div>
 
+            <div class="form-check mb-3">
+                <input asp-for="AcceptTerms" class="form-check-input" />
+                <label asp-for="AcceptTerms" class="form-check-label">
+                    <a asp-controller="Home" asp-action="DistanceSalesAgreement" target="_blank">Mesafeli Satış Sözleşmesi</a>'ni
+                    ve <a asp-controller="Home" asp-action="PreliminaryInformation" target="_blank">Ön Bilgilendirme Formu</a>'nu
+                    okudum, onaylıyorum.
+                </label>
+                <div><span asp-validation-for="AcceptTerms" class="text-danger"></span></div>
+            </div>
+
             <button type="submit" class="btn btn-primary btn-lg">Siparişi Onayla</button>
         </form>
     </div>
@@ -59,7 +69,17 @@
             @if (Model.AppliedCoupon is not null)
             {
                 <li class="list-group-item d-flex justify-content-between text-success">
-                    <span><i class="bi bi-ticket-perforated" aria-hidden="true"></i> @Model.AppliedCoupon.Code (%@Model.AppliedCoupon.DiscountPercentage.ToString("0.##"))</span>
+                    <span>
+                        <i class="bi bi-ticket-perforated" aria-hidden="true"></i> @Model.AppliedCoupon.Code (%@Model.AppliedCoupon.DiscountPercentage.ToString("0.##"))
+                        @if (Model.AppliedCoupon.ProductId.HasValue)
+                        {
+                            <span class="text-muted small d-block">Sadece: @Model.AppliedCoupon.Product?.Name</span>
+                        }
+                        else if (Model.AppliedCoupon.CategoryId.HasValue)
+                        {
+                            <span class="text-muted small d-block">Sadece: @Model.AppliedCoupon.Category?.Name kategorisi</span>
+                        }
+                    </span>
                     <span>-@Model.DiscountAmount.ToString("N2") ₺</span>
                 </li>
             }

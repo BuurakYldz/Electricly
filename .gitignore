@@ -15,3 +15,6 @@ obj/
 
 ## macOS
 .DS_Store
+
+## Uploaded content
+src/Electricly.Web/wwwroot/uploads/

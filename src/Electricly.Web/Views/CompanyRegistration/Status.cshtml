@@ -1,0 +1,40 @@
+@model Company
+
+@{
+    ViewData["Title"] = "Firma Başvuru Durumu";
+}
+
+<h2>Firma Başvuru Durumu</h2>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+
+@switch (Model.Status)
+{
+    case CompanyStatus.Pending:
+        <div class="alert alert-warning">Başvurunuz inceleniyor, onay bekleniyor.</div>
+        break;
+    case CompanyStatus.Rejected:
+        <div class="alert alert-danger">
+            Başvurunuz reddedildi.
+            @if (!string.IsNullOrWhiteSpace(Model.RejectionReason))
+            {
+                <div>Sebep: @Model.RejectionReason</div>
+            }
+        </div>
+        break;
+    case CompanyStatus.Suspended:
+        <div class="alert alert-danger">Firmanız askıya alındı. Detaylı bilgi için bizimle iletişime geçin.</div>
+        break;
+}
+
+<dl class="row">
+    <dt class="col-sm-3">Firma Adı</dt>
+    <dd class="col-sm-9">@Model.Name</dd>
+    <dt class="col-sm-3">Vergi Numarası</dt>
+    <dd class="col-sm-9">@Model.TaxNumber</dd>
+    <dt class="col-sm-3">İletişim</dt>
+    <dd class="col-sm-9">@Model.ContactEmail / @Model.ContactPhone</dd>
+</dl>

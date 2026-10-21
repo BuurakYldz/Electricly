@@ -25,6 +25,7 @@ else
     <table class="table align-middle">
         <thead>
             <tr>
+                <th></th>
                 <th>Ürün</th>
                 <th>Birim Fiyat</th>
                 <th>Adet</th>
@@ -36,6 +37,18 @@ else
             @foreach (var item in cart.Items)
             {
                 <tr>
+                    <td>
+                        @if (!string.IsNullOrEmpty(item.Product.ImageUrl))
+                        {
+                            <img src="@item.Product.ImageUrl" alt="@item.Product.Name" class="product-thumb-sm" />
+                        }
+                        else
+                        {
+                            <div class="product-thumb-sm d-flex align-items-center justify-content-center bg-light">
+                                <i class="bi bi-box-seam text-muted" aria-hidden="true"></i>
+                            </div>
+                        }
+                    </td>
                     <td>@item.Product.Name</td>
                     <td>@item.UnitPrice.ToString("N2") ₺</td>
                     <td style="width:140px;">
@@ -62,13 +75,30 @@ else
             <h6><i class="bi bi-ticket-perforated" aria-hidden="true"></i> Kupon Kodu</h6>
             @if (Model.AppliedCoupon is not null)
             {
-                <form asp-action="RemoveCoupon" method="post" class="d-flex align-items-center gap-2">
+                <form asp-action="RemoveCoupon" method="post" class="d-flex align-items-center gap-2 flex-wrap">
                     <span class="badge bg-success">@Model.AppliedCoupon.Code (%@Model.AppliedCoupon.DiscountPercentage.ToString("0.##"))</span>
+                    @if (Model.AppliedCoupon.ProductId.HasValue)
+                    {
+                        <span class="text-muted small">Sadece: @Model.AppliedCoupon.Product?.Name</span>
+                    }
+                    else if (Model.AppliedCoupon.CategoryId.HasValue)
+                    {
+                        <span class="text-muted small">Sadece: @Model.AppliedCoupon.Category?.Name kategorisi</span>
+                    }
                     <button type="submit" class="btn btn-outline-secondary btn-sm">Kaldır</button>
                 </form>
             }
             else
             {
+                @if (Model.CouponError is not null)
+                {
+                    <div class="alert alert-warning py-2 px-3 small mb-2">
+                        @Model.CouponError
+                        <form asp-action="RemoveCoupon" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-link btn-sm p-0 align-baseline">Kuponu kaldır</button>
+                        </form>
+                    </div>
+                }
                 <form asp-action="ApplyCoupon" method="post" class="d-flex gap-2">
                     <input type="text" name="couponCode" class="form-control" placeholder="Kupon kodunuz" required />
                     <button type="submit" class="btn btn-outline-primary">Uygula</button>

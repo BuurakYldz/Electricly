@@ -8,7 +8,9 @@ namespace Electricly.Web.Controllers;
 
 public class ProductsController(IProductService productService, IReviewService reviewService, IWishlistService wishlistService, UserManager<ApplicationUser> userManager) : Controller
 {
-    public async Task<IActionResult> Index(int? categoryId, string? search, decimal? minPrice, decimal? maxPrice, string? brand, bool inStockOnly = false)
+    private const int PageSize = 12;
+
+    public async Task<IActionResult> Index(int? categoryId, string? search, decimal? minPrice, decimal? maxPrice, string? brand, bool inStockOnly = false, int page = 1)
     {
         var filter = new ProductFilter
         {
@@ -20,7 +22,8 @@ public class ProductsController(IProductService productService, IReviewService r
             InStockOnly = inStockOnly
         };
 
-        var products = await productService.GetProductsAsync(filter);
+        var pagedProducts = await productService.GetProductsAsync(filter, page < 1 ? 1 : page, PageSize);
+        var products = pagedProducts.Items;
         var userId = userManager.GetUserId(User);
 
         var viewModel = new ProductListViewModel
@@ -34,6 +37,8 @@ public class ProductsController(IProductService productService, IReviewService r
             MaxPrice = maxPrice,
             SelectedBrand = brand,
             InStockOnly = inStockOnly,
+            CurrentPage = pagedProducts.Page,
+            TotalPages = pagedProducts.TotalPages,
             Ratings = await reviewService.GetRatingSummariesAsync(products.Select(p => p.Id)),
             WishlistedProductIds = userId is null
                 ? new HashSet<int>()

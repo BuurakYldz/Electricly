@@ -1,0 +1,23 @@
+@model PlatformSetting
+
+@{
+    ViewData["Title"] = "Ayarlar";
+}
+
+<partial name="_AdminNav" />
+
+<h2>Platform Ayarları</h2>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+
+<form asp-action="Index" method="post" style="max-width: 300px;">
+    <div class="mb-3">
+        <label for="defaultCommissionRate" class="form-label">Varsayılan Komisyon Oranı (%)</label>
+        <input type="number" step="0.01" min="0" max="100" id="defaultCommissionRate" name="defaultCommissionRate" class="form-control" value="@Model.DefaultCommissionRate" />
+        <div class="form-text">Firma bazlı özel oran tanımlanmadıkça tüm firma satışlarında bu oran uygulanır.</div>
+    </div>
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+</form>

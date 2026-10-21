@@ -30,6 +30,11 @@ public class CartService(ApplicationDbContext context) : ICartService
         }
 
         var product = await context.Products.FindAsync(productId) ?? throw new InvalidOperationException("Ürün bulunamadı.");
+        if (!product.IsActive || product.ApprovalStatus != ProductApprovalStatus.Approved)
+        {
+            throw new InvalidOperationException("Bu ürün şu anda satışta değil.");
+        }
+
         var cart = await GetOrCreateCartAsync(userId);
 
         var existingItem = cart.Items.FirstOrDefault(i => i.ProductId == productId);

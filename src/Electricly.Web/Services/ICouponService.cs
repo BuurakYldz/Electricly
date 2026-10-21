@@ -6,7 +6,7 @@ public interface ICouponService
 {
     Task<List<Coupon>> GetAllAsync();
     Task<Coupon?> GetByIdAsync(int id);
-    Task<Coupon?> ValidateAsync(string code);
+    Task<CouponApplicationResult> EvaluateAsync(string code, ICollection<CartItem> items);
     Task CreateAsync(Coupon coupon);
     Task UpdateAsync(int id, Coupon updated);
     Task DeleteAsync(int id);

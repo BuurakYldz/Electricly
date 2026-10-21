@@ -19,7 +19,14 @@ else
             <div class="col">
                 <div class="card h-100">
                     <div class="product-thumb">
-                        <i class="bi @CategoryIcon.For(product.Category.Slug)" aria-hidden="true"></i>
+                        @if (!string.IsNullOrEmpty(product.ImageUrl))
+                        {
+                            <img src="@product.ImageUrl" alt="@product.Name" />
+                        }
+                        else
+                        {
+                            <i class="bi @CategoryIcon.For(product.Category.Slug)" aria-hidden="true"></i>
+                        }
                     </div>
                     <div class="card-body">
                         <h6 class="card-subtitle mb-1 text-muted">@product.Category.Name</h6>

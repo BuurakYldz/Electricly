@@ -22,11 +22,10 @@ public class CheckoutController(ICartService cartService, IOrderService orderSer
         var user = await userManager.GetUserAsync(User);
         var viewModel = new CheckoutViewModel
         {
-            Cart = cart,
-            AppliedCoupon = cart.CouponCode is null ? null : await couponService.ValidateAsync(cart.CouponCode),
             FullName = $"{user?.FirstName} {user?.LastName}".Trim(),
             Phone = user?.PhoneNumber ?? string.Empty
         };
+        await ApplyCouponAsync(viewModel, cart);
 
         return View(viewModel);
     }
@@ -39,14 +38,14 @@ public class CheckoutController(ICartService cartService, IOrderService orderSer
 
         if (!ModelState.IsValid)
         {
-            model.Cart = await cartService.GetOrCreateCartAsync(userId);
-            model.AppliedCoupon = model.Cart.CouponCode is null ? null : await couponService.ValidateAsync(model.Cart.CouponCode);
+            var cart = await cartService.GetOrCreateCartAsync(userId);
+            await ApplyCouponAsync(model, cart);
             return View(nameof(Index), model);
         }
 
         try
         {
-            var order = await orderService.CreateOrderFromCartAsync(userId, new ShippingInfo
+            var orders = await orderService.CreateOrderFromCartAsync(userId, new ShippingInfo
             {
                 FullName = model.FullName,
                 Address = model.Address,
@@ -55,14 +54,30 @@ public class CheckoutController(ICartService cartService, IOrderService orderSer
                 Phone = model.Phone
             });
 
-            return RedirectToAction("Confirmation", "Orders", new { id = order.Id });
+            return RedirectToAction("Pay", "Payment", new { groupNumber = orders[0].GroupNumber });
         }
         catch (InvalidOperationException ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
-            model.Cart = await cartService.GetOrCreateCartAsync(userId);
-            model.AppliedCoupon = model.Cart.CouponCode is null ? null : await couponService.ValidateAsync(model.Cart.CouponCode);
+            var cart = await cartService.GetOrCreateCartAsync(userId);
+            await ApplyCouponAsync(model, cart);
             return View(nameof(Index), model);
+        }
+    }
+
+    private async Task ApplyCouponAsync(CheckoutViewModel model, Cart cart)
+    {
+        model.Cart = cart;
+        if (cart.CouponCode is null)
+        {
+            return;
+        }
+
+        var result = await couponService.EvaluateAsync(cart.CouponCode, cart.Items);
+        if (result.Success)
+        {
+            model.AppliedCoupon = result.Coupon;
+            model.DiscountAmount = result.DiscountAmount;
         }
     }
 }

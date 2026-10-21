@@ -13,4 +13,12 @@ public class OrderItem
     public string ProductName { get; set; } = string.Empty;
     public decimal UnitPrice { get; set; }
     public int Quantity { get; set; }
+
+    public int? CompanyId { get; set; }
+    public string? CompanyName { get; set; }
+    public decimal CommissionRate { get; set; }
+    public decimal CommissionAmount { get; set; }
+
+    // Ödeme kuruluşunun bu kalem için verdiği işlem numarası; teslimat onayı (para dağıtımı) ve iade bu id ile yapılır
+    public string? PaymentTransactionId { get; set; }
 }

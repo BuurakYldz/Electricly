@@ -1,12 +1,98 @@
 @model Electricly.Web.Models.Order
 @using Electricly.Web.Helpers
+@using Electricly.Web.Services
 
 @{
     ViewData["Title"] = $"Sipariş {Model.OrderNumber}";
+    var refundRequest = ViewBag.RefundRequest as RefundRequest;
+    var canCancel = RefundPolicy.CanCancel(Model);
+    var canRequestReturn = RefundPolicy.CanRequestReturn(Model, DateTime.UtcNow)
+        && refundRequest?.Status != RefundRequestStatus.Pending;
 }
 
 <h2><i class="bi bi-receipt" aria-hidden="true"></i> Sipariş @Model.OrderNumber</h2>
 <p>Tarih: @Model.OrderDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm") | Durum: <span class="badge @OrderStatusBadge.CssClass(Model.Status)">@OrderStatusBadge.Label(Model.Status)</span></p>
+
+@if (TempData["Message"] is string okMessage)
+{
+    <div class="alert alert-success">@okMessage</div>
+}
+@if (TempData["Error"] is string errMessage)
+{
+    <div class="alert alert-danger">@errMessage</div>
+}
+
+@if (refundRequest is not null)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <h6 class="mb-1">
+                @(refundRequest.Type == RefundRequestType.Cancellation ? "İptal Kaydı" : "İade Talebi")
+                @switch (refundRequest.Status)
+                {
+                    case RefundRequestStatus.Pending:
+                        <span class="badge bg-warning text-dark">Satıcı onayı bekleniyor</span>
+                        break;
+                    case RefundRequestStatus.Approved:
+                        <span class="badge bg-success">Onaylandı</span>
+                        break;
+                    case RefundRequestStatus.Rejected:
+                        <span class="badge bg-danger">Reddedildi</span>
+                        break;
+                }
+            </h6>
+            <p class="mb-1 text-muted small">
+                @refundRequest.RequestedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") — Gerekçeniz: @refundRequest.Reason
+            </p>
+            @if (refundRequest.Status == RefundRequestStatus.Approved && refundRequest.RefundedAmount > 0)
+            {
+                <p class="mb-1"><strong>@refundRequest.RefundedAmount.ToString("N2") ₺</strong> iade edildi.</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(refundRequest.ResolutionNote))
+            {
+                <p class="mb-0">Satıcı notu: @refundRequest.ResolutionNote</p>
+            }
+        </div>
+    </div>
+}
+
+@if (canCancel || canRequestReturn)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            @if (canCancel)
+            {
+                <h6>Siparişi iptal et</h6>
+                <p class="text-muted small mb-2">Siparişiniz henüz kargoya verilmedi; iptal edebilirsiniz. Ödemeniz alındıysa iade edilir.</p>
+                <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="row g-2 align-items-center"
+                      onsubmit="return confirm('Siparişi iptal etmek istediğinize emin misiniz?');">
+                    <div class="col-auto">
+                        <input type="text" name="reason" class="form-control" placeholder="İptal nedeni (opsiyonel)" style="width: 280px;" />
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-outline-danger">Siparişi İptal Et</button>
+                    </div>
+                </form>
+            }
+            @if (canRequestReturn)
+            {
+                <h6>İade talebi oluştur</h6>
+                <p class="text-muted small mb-2">
+                    Cayma hakkınızı @(RefundPolicy.ReturnDeadline(Model)?.ToLocalTime().ToString("dd.MM.yyyy")) tarihine kadar
+                    kullanabilirsiniz (teslimattan itibaren @RefundPolicy.ReturnWindowDays gün). Talebiniz satıcının onayına gönderilir.
+                </p>
+                <form asp-action="RequestReturn" asp-route-id="@Model.Id" method="post" class="row g-2 align-items-center">
+                    <div class="col-auto">
+                        <input type="text" name="reason" class="form-control" placeholder="İade gerekçesi" required style="width: 280px;" />
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-outline-primary">İade Talebi Gönder</button>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+}
 
 <h5>Teslimat Bilgileri</h5>
 <p>

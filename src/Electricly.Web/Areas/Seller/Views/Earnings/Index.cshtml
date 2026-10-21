@@ -1,0 +1,96 @@
+@model Electricly.Web.Services.CompanyPayoutStatement
+
+@{
+    ViewData["Title"] = "Hakedişlerim";
+}
+
+<partial name="_CompanyNav" />
+
+<h2><i class="bi bi-cash-stack" aria-hidden="true"></i> Hakedişlerim</h2>
+<p class="text-muted">Hakedişiniz, teslim edilen siparişlerinizin tutarından platform komisyonu düşülerek hesaplanır. Platform kuponlarından doğan indirimler hakedişinizden düşülmez.</p>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Toplam Hakediş</h6>
+                <h4>@Model.TotalEarned.ToString("N2") ₺</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Ödenen</h6>
+                <h4>@Model.TotalPaid.ToString("N2") ₺</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Bekleyen Bakiye</h6>
+                @if (Model.Outstanding < 0)
+                {
+                    <h4 class="text-warning">@Model.Outstanding.ToString("N2") ₺</h4>
+                    <div class="text-muted small">İade edilen siparişler nedeniyle fazla ödeme yapılmış; sonraki hakedişlerinizden mahsup edilecek.</div>
+                }
+                else
+                {
+                    <h4 class="@(Model.Outstanding > 0 ? "text-primary" : "text-success")">@Model.Outstanding.ToString("N2") ₺</h4>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<h5>Teslim Edilen Siparişler</h5>
+@if (!Model.Orders.Any())
+{
+    <p class="text-muted">Henüz teslim edilmiş siparişiniz yok. Hakediş, sipariş "Teslim Edildi" durumuna geçtiğinde oluşur.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr><th>Sipariş No</th><th>Tarih</th><th>Müşterinin Ödediği</th><th>Platform Kupon Katkısı</th><th>Komisyon</th><th>Hakediş</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var line in Model.Orders)
+            {
+                <tr>
+                    <td><a asp-area="Seller" asp-controller="Orders" asp-action="Details" asp-route-id="@line.OrderId">@line.OrderNumber</a></td>
+                    <td>@line.OrderDate.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                    <td>@line.TotalAmount.ToString("N2") ₺</td>
+                    <td>@(line.PlatformFundedDiscount > 0 ? $"+{line.PlatformFundedDiscount.ToString("N2")} ₺" : "-")</td>
+                    <td>-@line.Commission.ToString("N2") ₺</td>
+                    <td><strong>@line.Payable.ToString("N2") ₺</strong></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h5 class="mt-4">Ödeme Geçmişi</h5>
+@if (!Model.Payouts.Any())
+{
+    <p class="text-muted">Henüz ödeme yapılmamış.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr><th>Tarih</th><th>Tutar</th><th>Not</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var payout in Model.Payouts)
+            {
+                <tr>
+                    <td>@payout.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@payout.Amount.ToString("N2") ₺</td>
+                    <td>@payout.Note</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

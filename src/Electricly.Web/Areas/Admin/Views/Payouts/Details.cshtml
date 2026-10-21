@@ -1,0 +1,127 @@
+@model Electricly.Web.Services.CompanyPayoutStatement
+
+@{
+    ViewData["Title"] = $"Hakediş — {Model.Company.Name}";
+}
+
+<partial name="_AdminNav" />
+
+<h2><i class="bi bi-cash-stack" aria-hidden="true"></i> Hakediş Ekstresi: @Model.Company.Name</h2>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Toplam Hakediş</h6>
+                <h4>@Model.TotalEarned.ToString("N2") ₺</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Ödenen</h6>
+                <h4>@Model.TotalPaid.ToString("N2") ₺</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Kalan Bakiye</h6>
+                @if (Model.Outstanding < 0)
+                {
+                    <h4 class="text-warning">@Model.Outstanding.ToString("N2") ₺</h4>
+                    <div class="text-muted small">İade edilen siparişler nedeniyle firmaya fazla ödeme yapılmış; sonraki hakedişlerden mahsup edilmelidir.</div>
+                }
+                else
+                {
+                    <h4 class="@(Model.Outstanding > 0 ? "text-danger" : "text-success")">@Model.Outstanding.ToString("N2") ₺</h4>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.Outstanding > 0)
+{
+    <div class="card mb-4">
+        <div class="card-body">
+            <h6>Ödeme Kaydet</h6>
+            <p class="text-muted small mb-2">Banka havalesi vb. ile yapılan ödemeyi buraya işleyin. Sanal pos entegrasyonu devreye girince ödemeler otomatik kaydedilebilir.</p>
+            <form asp-action="RecordPayment" asp-route-id="@Model.Company.Id" method="post" class="row g-2 align-items-center">
+                <div class="col-auto">
+                    <input type="number" name="amount" class="form-control" step="0.01" min="0.01" max="@Model.Outstanding.ToString(System.Globalization.CultureInfo.InvariantCulture)" placeholder="Tutar (₺)" required style="width: 160px;" />
+                </div>
+                <div class="col-auto">
+                    <input type="text" name="note" class="form-control" placeholder="Not (ör. havale no)" style="width: 260px;" />
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+<h5>Teslim Edilen Siparişler</h5>
+@if (!Model.Orders.Any())
+{
+    <p class="text-muted">Teslim edilmiş sipariş yok.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr><th>Sipariş No</th><th>Tarih</th><th>Müşterinin Ödediği</th><th>Platform Kupon Katkısı</th><th>Komisyon</th><th>Hakediş</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var line in Model.Orders)
+            {
+                <tr>
+                    <td>@line.OrderNumber</td>
+                    <td>@line.OrderDate.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                    <td>@line.TotalAmount.ToString("N2") ₺</td>
+                    <td>@(line.PlatformFundedDiscount > 0 ? $"+{line.PlatformFundedDiscount.ToString("N2")} ₺" : "-")</td>
+                    <td>-@line.Commission.ToString("N2") ₺</td>
+                    <td><strong>@line.Payable.ToString("N2") ₺</strong></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h5 class="mt-4">Ödeme Geçmişi</h5>
+@if (!Model.Payouts.Any())
+{
+    <p class="text-muted">Henüz ödeme yapılmamış.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr><th>Tarih</th><th>Tutar</th><th>Not</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var payout in Model.Payouts)
+            {
+                <tr>
+                    <td>@payout.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@payout.Amount.ToString("N2") ₺</td>
+                    <td>@payout.Note</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-action="Index" class="btn btn-outline-secondary">Hakedişlere Dön</a>

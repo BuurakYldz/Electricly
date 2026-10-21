@@ -11,16 +11,39 @@ public class CartController(ICartService cartService, ICouponService couponServi
     public async Task<IActionResult> Index()
     {
         var cart = await cartService.GetOrCreateCartAsync(userManager.GetUserId(User)!);
-        var coupon = cart.CouponCode is null ? null : await couponService.ValidateAsync(cart.CouponCode);
-        return View(new ViewModels.CartViewModel { Cart = cart, AppliedCoupon = coupon });
+        var viewModel = new ViewModels.CartViewModel { Cart = cart };
+
+        if (cart.CouponCode is not null)
+        {
+            var result = await couponService.EvaluateAsync(cart.CouponCode, cart.Items);
+            if (result.Success)
+            {
+                viewModel.AppliedCoupon = result.Coupon;
+                viewModel.DiscountAmount = result.DiscountAmount;
+            }
+            else
+            {
+                viewModel.CouponError = result.ErrorMessage;
+            }
+        }
+
+        return View(viewModel);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Add(int productId, int quantity = 1)
     {
-        await cartService.AddToCartAsync(userManager.GetUserId(User)!, productId, quantity);
-        TempData["Message"] = "Ürün sepete eklendi.";
+        try
+        {
+            await cartService.AddToCartAsync(userManager.GetUserId(User)!, productId, quantity);
+            TempData["Message"] = "Ürün sepete eklendi.";
+        }
+        catch (InvalidOperationException ex)
+        {
+            TempData["Message"] = ex.Message;
+        }
+
         return RedirectToAction("Index", "Cart");
     }
 
@@ -54,16 +77,17 @@ public class CartController(ICartService cartService, ICouponService couponServi
     public async Task<IActionResult> ApplyCoupon(string couponCode)
     {
         var userId = userManager.GetUserId(User)!;
-        var coupon = await couponService.ValidateAsync(couponCode.Trim().ToUpperInvariant());
+        var cart = await cartService.GetOrCreateCartAsync(userId);
+        var result = await couponService.EvaluateAsync(couponCode.Trim().ToUpperInvariant(), cart.Items);
 
-        if (coupon is null)
+        if (!result.Success)
         {
-            TempData["Error"] = "Kupon kodu geçersiz veya süresi dolmuş.";
+            TempData["Error"] = result.ErrorMessage;
         }
         else
         {
-            await cartService.SetCouponAsync(userId, coupon.Code);
-            TempData["Message"] = $"'{coupon.Code}' kuponu uygulandı: %{coupon.DiscountPercentage:0.##} indirim.";
+            await cartService.SetCouponAsync(userId, result.Coupon!.Code);
+            TempData["Message"] = $"'{result.Coupon.Code}' kuponu uygulandı: %{result.Coupon.DiscountPercentage:0.##} indirim.";
         }
 
         return RedirectToAction(nameof(Index));

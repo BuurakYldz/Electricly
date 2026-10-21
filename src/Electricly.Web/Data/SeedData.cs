@@ -13,7 +13,7 @@ public static class SeedData
         await context.Database.MigrateAsync();
 
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-        foreach (var role in new[] { "Admin", "Customer" })
+        foreach (var role in new[] { "Admin", "Customer", "Company" })
         {
             if (!await roleManager.RoleExistsAsync(role))
             {
@@ -41,6 +41,12 @@ public static class SeedData
         if (!await context.Coupons.AnyAsync())
         {
             context.Coupons.Add(new Coupon { Code = "HOSGELDIN10", DiscountPercentage = 10, IsActive = true });
+            await context.SaveChangesAsync();
+        }
+
+        if (!await context.PlatformSettings.AnyAsync())
+        {
+            context.PlatformSettings.Add(new PlatformSetting { DefaultCommissionRate = 10.00m });
             await context.SaveChangesAsync();
         }
 

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Electricly.Web.ViewModels.Admin;
 
@@ -20,4 +21,16 @@ public class CouponFormViewModel
 
     [Display(Name = "Aktif")]
     public bool IsActive { get; set; } = true;
+
+    [Display(Name = "Kapsam")]
+    public string Scope { get; set; } = "All";
+
+    [Display(Name = "Ürün")]
+    public int? ProductId { get; set; }
+
+    [Display(Name = "Kategori")]
+    public int? CategoryId { get; set; }
+
+    public List<SelectListItem> ProductOptions { get; set; } = new();
+    public List<SelectListItem> CategoryOptions { get; set; } = new();
 }

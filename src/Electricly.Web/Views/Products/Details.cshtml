@@ -25,12 +25,30 @@
 <div class="row">
     <div class="col-md-6">
         <div class="product-thumb-lg">
-            <i class="bi @CategoryIcon.For(product.Category.Slug)" aria-hidden="true"></i>
+            @if (!string.IsNullOrEmpty(product.ImageUrl))
+            {
+                <img src="@product.ImageUrl" alt="@product.Name" />
+            }
+            else
+            {
+                <i class="bi @CategoryIcon.For(product.Category.Slug)" aria-hidden="true"></i>
+            }
         </div>
     </div>
     <div class="col-md-6">
         <h2>@product.Name</h2>
         <p class="text-muted">Marka: @product.Brand | SKU: @product.Sku</p>
+        <p>
+            <i class="bi bi-shop" aria-hidden="true"></i> Satıcı:
+            @if (product.Company is not null)
+            {
+                <a asp-controller="Store" asp-action="Show" asp-route-slug="@product.Company.Slug">@product.Company.Name</a>
+            }
+            else
+            {
+                <span>Electricly</span>
+            }
+        </p>
 
         <div class="d-flex align-items-center gap-2 mb-2">
             <partial name="_StarRating" model="Model.AverageRating" />
@@ -147,7 +165,14 @@ else
             <div class="col">
                 <div class="card h-100">
                     <div class="product-thumb">
-                        <i class="bi @CategoryIcon.For(related.Category.Slug)" aria-hidden="true"></i>
+                        @if (!string.IsNullOrEmpty(related.ImageUrl))
+                        {
+                            <img src="@related.ImageUrl" alt="@related.Name" />
+                        }
+                        else
+                        {
+                            <i class="bi @CategoryIcon.For(related.Category.Slug)" aria-hidden="true"></i>
+                        }
                     </div>
                     <div class="card-body">
                         <h6 class="card-title"><a asp-action="Details" asp-route-slug="@related.Slug">@related.Name</a></h6>

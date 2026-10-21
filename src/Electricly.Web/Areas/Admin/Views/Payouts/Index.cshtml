@@ -1,0 +1,55 @@
+@model List<Electricly.Web.Services.CompanyPayoutSummary>
+
+@{
+    ViewData["Title"] = "Hakedişler";
+}
+
+<partial name="_AdminNav" />
+
+<h2><i class="bi bi-cash-stack" aria-hidden="true"></i> Hakedişler</h2>
+<p class="text-muted">Hakediş = teslim edilmiş siparişlerin tutarı + platformun karşıladığı kupon indirimleri − platform komisyonu.</p>
+
+@if (!Model.Any())
+{
+    <p>Onaylı firma yok.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr><th>Firma</th><th>Teslim Edilen Sipariş</th><th>Toplam Hakediş</th><th>Ödenen</th><th>Kalan</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model)
+            {
+                <tr>
+                    <td>@row.CompanyName</td>
+                    <td>@row.DeliveredOrderCount</td>
+                    <td>@row.TotalEarned.ToString("N2") ₺</td>
+                    <td>@row.TotalPaid.ToString("N2") ₺</td>
+                    <td>
+                        @if (row.Outstanding < 0)
+                        {
+                            <strong class="text-warning">@row.Outstanding.ToString("N2") ₺</strong>
+                            <div class="text-muted small">İade sonrası fazla ödeme; sonraki hakedişten mahsup edilmeli.</div>
+                        }
+                        else
+                        {
+                            <strong class="@(row.Outstanding > 0 ? "text-danger" : "text-success")">@row.Outstanding.ToString("N2") ₺</strong>
+                        }
+                    </td>
+                    <td><a asp-action="Details" asp-route-id="@row.CompanyId" class="btn btn-outline-primary btn-sm">Ekstre</a></td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="2" class="text-end">Toplam</th>
+                <th>@Model.Sum(r => r.TotalEarned).ToString("N2") ₺</th>
+                <th>@Model.Sum(r => r.TotalPaid).ToString("N2") ₺</th>
+                <th>@Model.Sum(r => r.Outstanding).ToString("N2") ₺</th>
+                <th></th>
+            </tr>
+        </tfoot>
+    </table>
+}

@@ -12,7 +12,7 @@
     <div class="alert alert-success">@message</div>
 }
 
-<p>Tarih: @Model.OrderDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</p>
+<p>Tarih: @Model.OrderDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm") | Satıcı: @(Model.Company?.Name ?? "Electricly")</p>
 
 <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post" class="d-flex gap-2 align-items-center mb-4">
     <label class="form-label mb-0">Durum:</label>

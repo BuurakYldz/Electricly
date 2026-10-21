@@ -1,0 +1,64 @@
+@model Electricly.Web.ViewModels.Company.CompanyApplicationViewModel
+
+@{
+    ViewData["Title"] = "Firma Başvurusu";
+}
+
+<h2>Firma Başvurusu</h2>
+<p class="text-muted">Firmanızı platforma kaydedin; admin onayının ardından ürün satışına başlayabilirsiniz.</p>
+
+<form asp-action="Apply" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Slug" class="form-label"></label>
+        <input asp-for="Slug" class="form-control" />
+        <span asp-validation-for="Slug" class="text-danger"></span>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="TaxNumber" class="form-label"></label>
+            <input asp-for="TaxNumber" class="form-control" />
+            <span asp-validation-for="TaxNumber" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="TaxOffice" class="form-label"></label>
+            <input asp-for="TaxOffice" class="form-control" />
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="ContactPhone" class="form-label"></label>
+            <input asp-for="ContactPhone" class="form-control" />
+            <span asp-validation-for="ContactPhone" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="ContactEmail" class="form-label"></label>
+            <input asp-for="ContactEmail" class="form-control" />
+            <span asp-validation-for="ContactEmail" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Iban" class="form-label"></label>
+        <input asp-for="Iban" class="form-control" placeholder="TR________________________" maxlength="26" />
+        <div class="form-text">Hakediş ödemeleriniz bu hesaba gönderilir. Boşluksuz, TR ile başlayan 26 karakter.</div>
+        <span asp-validation-for="Iban" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Address" class="form-label"></label>
+        <input asp-for="Address" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    </div>
+    <div class="mb-3">
+        <label asp-for="LogoUrl" class="form-label"></label>
+        <input asp-for="LogoUrl" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-primary">Başvuruyu Gönder</button>
+</form>

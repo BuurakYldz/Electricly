@@ -1,5 +1,6 @@
 using Electricly.Web.Data;
 using Electricly.Web.Models;
+using Electricly.Web.Services;
 using Electricly.Web.ViewModels.Admin;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,12 +11,18 @@ namespace Electricly.Web.Areas.Admin.Controllers;
 
 [Area("Admin")]
 [Authorize(Roles = "Admin")]
-public class ProductsController(ApplicationDbContext context) : Controller
+public class ProductsController(ApplicationDbContext context, IProductService productService, IProductImportService importService, IProductImageService productImageService) : Controller
 {
     public async Task<IActionResult> Index()
     {
         var products = await context.Products.AsNoTracking().Include(p => p.Category)
             .OrderBy(p => p.Name).ToListAsync();
+        return View(products);
+    }
+
+    public async Task<IActionResult> LowStock()
+    {
+        var products = await productService.GetLowStockProductsAsync();
         return View(products);
     }
 
@@ -35,6 +42,21 @@ public class ProductsController(ApplicationDbContext context) : Controller
             return View(model);
         }
 
+        string? imageUrl = null;
+        if (model.ImageFile is not null)
+        {
+            try
+            {
+                imageUrl = await productImageService.SaveImageAsync(model.ImageFile);
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError(nameof(model.ImageFile), ex.Message);
+                model.CategoryOptions = await GetCategoryOptionsAsync();
+                return View(model);
+            }
+        }
+
         context.Products.Add(new Product
         {
             Name = model.Name,
@@ -44,7 +66,8 @@ public class ProductsController(ApplicationDbContext context) : Controller
             Description = model.Description,
             Price = model.Price,
             StockQuantity = model.StockQuantity,
-            ImageUrl = model.ImageUrl,
+            LowStockThreshold = model.LowStockThreshold,
+            ImageUrl = imageUrl,
             IsActive = model.IsActive,
             CategoryId = model.CategoryId
         });
@@ -72,6 +95,7 @@ public class ProductsController(ApplicationDbContext context) : Controller
             Description = product.Description,
             Price = product.Price,
             StockQuantity = product.StockQuantity,
+            LowStockThreshold = product.LowStockThreshold,
             ImageUrl = product.ImageUrl,
             IsActive = product.IsActive,
             CategoryId = product.CategoryId,
@@ -97,6 +121,22 @@ public class ProductsController(ApplicationDbContext context) : Controller
             return NotFound();
         }
 
+        if (model.ImageFile is not null)
+        {
+            try
+            {
+                var newImageUrl = await productImageService.SaveImageAsync(model.ImageFile);
+                productImageService.DeleteImage(product.ImageUrl);
+                product.ImageUrl = newImageUrl;
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError(nameof(model.ImageFile), ex.Message);
+                model.CategoryOptions = await GetCategoryOptionsAsync();
+                return View(model);
+            }
+        }
+
         product.Name = model.Name;
         product.Slug = model.Slug;
         product.Sku = model.Sku;
@@ -104,7 +144,7 @@ public class ProductsController(ApplicationDbContext context) : Controller
         product.Description = model.Description;
         product.Price = model.Price;
         product.StockQuantity = model.StockQuantity;
-        product.ImageUrl = model.ImageUrl;
+        product.LowStockThreshold = model.LowStockThreshold;
         product.IsActive = model.IsActive;
         product.CategoryId = model.CategoryId;
         await context.SaveChangesAsync();
@@ -123,11 +163,39 @@ public class ProductsController(ApplicationDbContext context) : Controller
             return NotFound();
         }
 
+        productImageService.DeleteImage(product.ImageUrl);
         context.Products.Remove(product);
         await context.SaveChangesAsync();
 
         TempData["Message"] = "Ürün silindi.";
         return RedirectToAction(nameof(Index));
+    }
+
+    public IActionResult Import() => View(new ProductImportResult());
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Import(IFormFile file)
+    {
+        if (file is null || file.Length == 0)
+        {
+            ModelState.AddModelError(string.Empty, "Lütfen bir dosya seçin.");
+            return View(new ProductImportResult());
+        }
+
+        await using var stream = file.OpenReadStream();
+        var result = await importService.ImportAsync(stream, file.FileName);
+
+        TempData["Message"] = $"{result.Created} ürün oluşturuldu, {result.Updated} ürün güncellendi.";
+        return View(result);
+    }
+
+    public IActionResult ImportTemplate()
+    {
+        const string header = "Name,Sku,Slug,Brand,Description,Price,StockQuantity,LowStockThreshold,CategoryName,ImageUrl,IsActive\n";
+        const string sample = "Örnek Ürün,ORN-001,,Örnek Marka,Ürün açıklaması,199.90,50,10,Aydınlatma,,true\n";
+        var bytes = System.Text.Encoding.UTF8.GetPreamble().Concat(System.Text.Encoding.UTF8.GetBytes(header + sample)).ToArray();
+        return File(bytes, "text/csv", "urun-sablonu.csv");
     }
 
     private async Task<List<SelectListItem>> GetCategoryOptionsAsync() =>

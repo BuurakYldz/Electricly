@@ -11,6 +11,7 @@ public static class OrderStatusBadge
         OrderStatus.Shipped => "bg-amber text-dark",
         OrderStatus.Delivered => "bg-success",
         OrderStatus.Cancelled => "bg-danger",
+        OrderStatus.Returned => "bg-dark",
         _ => "bg-secondary"
     };
 
@@ -21,6 +22,7 @@ public static class OrderStatusBadge
         OrderStatus.Shipped => "Kargoda",
         OrderStatus.Delivered => "Teslim Edildi",
         OrderStatus.Cancelled => "İptal Edildi",
+        OrderStatus.Returned => "İade Edildi",
         _ => status.ToString()
     };
 }

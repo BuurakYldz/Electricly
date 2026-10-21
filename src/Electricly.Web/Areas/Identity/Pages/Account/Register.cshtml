@@ -6,6 +6,26 @@
 
 <h1>@ViewData["Title"]</h1>
 
+@if (Model.ReturnUrl == "/firma-basvurusu")
+{
+    <div class="alert alert-success d-flex align-items-center gap-2" role="alert">
+        <i class="bi bi-shop" aria-hidden="true"></i>
+        <div>
+            <strong>Satıcı kaydı yapıyorsunuz.</strong> Hesabınız oluşturulduktan sonra doğrudan firma başvuru formuna yönlendirileceksiniz.
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info d-flex align-items-center gap-2" role="alert">
+        <i class="bi bi-shop" aria-hidden="true"></i>
+        <div>
+            <strong>Satıcı mısınız?</strong> Platformda satış yapmak için önce bir hesap gerekir.
+            <a asp-page="./Register" asp-route-returnUrl="/firma-basvurusu">Satıcı olarak kayıt olun</a>, hesabınız oluşturulduktan sonra firma başvuru formuna yönlendirilirsiniz.
+        </div>
+    </div>
+}
+
 <div class="row">
     <div class="col-md-4">
         <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">

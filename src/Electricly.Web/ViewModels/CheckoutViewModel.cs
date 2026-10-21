@@ -12,8 +12,10 @@ public class CheckoutViewModel
     [ValidateNever]
     public Coupon? AppliedCoupon { get; set; }
 
+    [ValidateNever]
+    public decimal DiscountAmount { get; set; }
+
     public decimal Subtotal => Cart?.Items.Sum(i => i.UnitPrice * i.Quantity) ?? 0;
-    public decimal DiscountAmount => AppliedCoupon is null ? 0 : Math.Round(Subtotal * AppliedCoupon.DiscountPercentage / 100, 2);
     public decimal Total => Subtotal - DiscountAmount;
 
     [Required(ErrorMessage = "Ad soyad zorunludur.")]
@@ -36,4 +38,7 @@ public class CheckoutViewModel
     [Phone(ErrorMessage = "Geçerli bir telefon numarası girin.")]
     [Display(Name = "Telefon")]
     public string Phone { get; set; } = string.Empty;
+
+    [Range(typeof(bool), "true", "true", ErrorMessage = "Siparişi tamamlamak için sözleşmeleri onaylamanız gerekir.")]
+    public bool AcceptTerms { get; set; }
 }

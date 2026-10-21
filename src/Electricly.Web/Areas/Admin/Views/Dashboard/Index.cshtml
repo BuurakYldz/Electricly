@@ -1,0 +1,114 @@
+@model Electricly.Web.Services.DashboardData
+@using Electricly.Web.Helpers
+
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+}
+
+<partial name="_AdminNav" />
+
+<h2><i class="bi bi-bar-chart-fill" aria-hidden="true"></i> Genel Bakış</h2>
+
+<div class="row row-cols-1 row-cols-md-4 g-3 mb-4">
+    <div class="col">
+        <div class="card p-3 h-100">
+            <span class="text-muted small">Toplam Gelir</span>
+            <span class="fs-4 fw-bold price-tag">@Model.TotalRevenue.ToString("N2") ₺</span>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card p-3 h-100">
+            <span class="text-muted small">Toplam Sipariş</span>
+            <span class="fs-4 fw-bold">@Model.TotalOrders</span>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card p-3 h-100">
+            <span class="text-muted small">Ortalama Sipariş Tutarı</span>
+            <span class="fs-4 fw-bold">@Model.AverageOrderValue.ToString("N2") ₺</span>
+        </div>
+    </div>
+    <div class="col">
+        <a asp-controller="Products" asp-action="LowStock" class="text-decoration-none">
+            <div class="card p-3 h-100 @(Model.LowStockCount > 0 ? "border-danger" : "")" style="@(Model.LowStockCount > 0 ? "border-width:2px;" : "")">
+                <span class="text-muted small">Düşük Stoklu Ürün</span>
+                <span class="fs-4 fw-bold @(Model.LowStockCount > 0 ? "text-danger" : "")">@Model.LowStockCount</span>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-8">
+        <div class="card p-3 h-100">
+            <h6>Son 30 Gün Gelir</h6>
+            <canvas id="revenueChart" height="90"></canvas>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <h6>Sipariş Durumları</h6>
+            <ul class="list-group list-group-flush">
+                @foreach (var status in Enum.GetValues<OrderStatus>())
+                {
+                    var count = Model.OrdersByStatus.GetValueOrDefault(status, 0);
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span class="badge @OrderStatusBadge.CssClass(status)">@OrderStatusBadge.Label(status)</span>
+                        <span>@count</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="card p-3 mb-4">
+    <h6>En Çok Satan 5 Ürün</h6>
+    @if (!Model.TopProducts.Any())
+    {
+        <p class="text-muted mb-0">Henüz satış verisi yok.</p>
+    }
+    else
+    {
+        <table class="table mb-0">
+            <thead>
+                <tr><th>Ürün</th><th>Satılan Adet</th><th>Gelir</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var product in Model.TopProducts)
+                {
+                    <tr>
+                        <td>@product.ProductName</td>
+                        <td>@product.QuantitySold</td>
+                        <td>@product.Revenue.ToString("N2") ₺</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script>
+        const ctx = document.getElementById('revenueChart');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RevenueLast30Days.Select(d => d.Date.ToString("dd.MM")))),
+                datasets: [{
+                    label: 'Gelir (₺)',
+                    data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RevenueLast30Days.Select(d => d.Amount))),
+                    borderColor: '#ffb020',
+                    backgroundColor: 'rgba(255, 176, 32, 0.15)',
+                    fill: true,
+                    tension: 0.25
+                }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    </script>
+}
